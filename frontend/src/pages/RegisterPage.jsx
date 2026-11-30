@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import AuthLayout, { AuthError, AuthDivider, GoogleSignInButton } from '../components/auth/AuthLayout'
 import api from '../services/api'
 import { authPageWithRedirect, sanitizeAuthRedirect } from '../utils/authRedirect'
+import { fetchAtozasMe } from '../utils/atozasSso'
 
 const RegisterPage = () => {
   const [formData, setFormData] = useState({
@@ -15,6 +16,21 @@ const RegisterPage = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const redirect = sanitizeAuthRedirect(searchParams.get('redirect'))
+
+  // With ATOZAS on, accounts are created through ATOZAS (one login for every AtoZ app), so
+  // the sign-in page is the sign-up page too; this local form is only for when ATOZAS is off.
+  const [atozasChecked, setAtozasChecked] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    fetchAtozasMe(4000, { restore: false }).then((status) => {
+      if (cancelled) return
+      if (status.enabled) navigate(authPageWithRedirect('/login', redirect), { replace: true })
+      else setAtozasChecked(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [navigate, redirect])
 
   const handleChange = (e) => {
     setFormData({
@@ -47,6 +63,8 @@ const RegisterPage = () => {
   const handleGoogleLogin = () => {
     window.location.href = `/api/auth/google?redirect=${encodeURIComponent(redirect)}`
   }
+
+  if (!atozasChecked) return null
 
   return (
     <AuthLayout
