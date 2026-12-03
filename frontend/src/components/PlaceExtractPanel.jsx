@@ -18,6 +18,8 @@ const MAX_PLACES_DEFAULT = 20
 const MAX_AREA_KM2_DEFAULT = 9
 /** Zoom stored with each added place (same as the server-side auto-add). */
 const PLACE_ZOOM = 17
+/** Pre-filled country; the State / District / Taluk dropdowns exist for this country. */
+const DEFAULT_COUNTRY = 'India'
 /** Waiting for the server to download an area that is not in the catalogue yet. */
 const AREA_POLL_MS = 2500
 const AREA_DOWNLOAD_TIMEOUT_MS = 4 * 60 * 1000
@@ -147,7 +149,9 @@ const PlaceExtractPanel = ({ isOpen, onClose, onAddToMap, onShowDuplicate }) => 
   const [status, setStatusMap] = useState(INITIAL_STATUS)
   const setStatus = useCallback((id, text) => setStatusMap((prev) => ({ ...prev, [id]: text })), [])
 
-  const [region, setRegion] = useState({ country: '', state: '', district: '', taluk: '', village: '' })
+  const [region, setRegion] = useState({ country: DEFAULT_COUNTRY, state: '', district: '', taluk: '', village: '' })
+  // India's states → districts → taluks for the dropdowns (empty until loaded, or when unavailable).
+  const [adminStates, setAdminStates] = useState([])
   const [findingRegion, setFindingRegion] = useState(false)
 
   // Results and selection per method; selection is keyed by catalogue id.
@@ -220,9 +224,47 @@ const PlaceExtractPanel = ({ isOpen, onClose, onAddToMap, onShowDuplicate }) => 
     [region]
   )
 
+  // Picking a different state clears the district and taluk under it, and so on down.
+  const BELOW = { country: ['state', 'district', 'taluk'], state: ['district', 'taluk'], district: ['taluk'] }
   const setRegionField = (key) => (e) => {
-    setRegion((prev) => ({ ...prev, [key]: e.target.value }))
+    const value = e.target.value
+    setRegion((prev) => {
+      if (prev[key] === value) return prev
+      const next = { ...prev, [key]: value }
+      for (const child of BELOW[key] || []) next[child] = ''
+      return next
+    })
   }
+
+  useEffect(() => {
+    if (!isOpen || !user?.id || adminStates.length > 0) return undefined
+    let cancelled = false
+    api
+      // `v` skips an old browser-cached copy of this list (an early version could cache an empty one for a day).
+      .get('/map/open-places/admin-areas', { params: { v: 2 } })
+      .then(({ data }) => {
+        if (!cancelled && Array.isArray(data?.states)) setAdminStates(data.states)
+      })
+      .catch(() => {
+        /* no lists: the fields stay plain text inputs */
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isOpen, user?.id, adminStates.length])
+
+  // Lists apply to India only; any other country keeps free-text fields.
+  const isIndia = region.country.trim().toLowerCase() === DEFAULT_COUNTRY.toLowerCase()
+  const stateOptions = useMemo(() => (isIndia ? adminStates.map((s) => s.name) : []), [isIndia, adminStates])
+  const districtList = useMemo(
+    () => (isIndia ? adminStates.find((s) => s.name === region.state)?.districts || [] : []),
+    [isIndia, adminStates, region.state]
+  )
+  const districtOptions = useMemo(() => districtList.map((d) => d.name), [districtList])
+  const talukOptions = useMemo(
+    () => districtList.find((d) => d.name === region.district)?.taluks || [],
+    [districtList, region.district]
+  )
 
   // ---- Extraction (By Region) --------------------------------------------
 
@@ -315,7 +357,7 @@ const PlaceExtractPanel = ({ isOpen, onClose, onAddToMap, onShowDuplicate }) => 
         setStatus(
           id,
           summary.total > 0
-            ? `No new places here${onMapNote}.`
+            ? `Nothing new to add in ${regionName}: all ${summary.total} place(s) the open datasets have there are already on the map.`
             : `The open datasets have no places for ${regionName}. Try a nearby town, or add places with Quick Survey.`
         )
       } else {
@@ -339,13 +381,19 @@ const PlaceExtractPanel = ({ isOpen, onClose, onAddToMap, onShowDuplicate }) => 
     setStatus('grid', `Finding ${regionString}…`)
     let found = null
     try {
-      const { data } = await api.get('/map/open-places/region', { params: { q: regionString } })
+      const fields = Object.fromEntries(Object.entries(region).map(([k, v]) => [k, v.trim()]).filter(([, v]) => v))
+      // The lookup can take a few seconds when it has to try other spellings.
+      const { data } = await api.get('/map/open-places/region', { params: { q: regionString, ...fields }, timeout: 45000 })
       found = data
     } catch (err) {
+      const suggestions = err.response?.data?.suggestions || []
+      const place = region.village.trim() || regionString
       setStatus(
         'grid',
         err.response?.status === 404
-          ? `Could not find "${regionString}". Check the spelling or use fewer fields.`
+          ? suggestions.length > 0
+            ? `Could not find "${place}". Did you mean: ${suggestions.join(' / ')}?`
+            : `Could not find "${place}" on the open map, even with other spellings. Try the name of a nearby larger village or town.`
           : `Region lookup failed: ${err.response?.data?.message || err.message}`
       )
     } finally {
@@ -361,7 +409,7 @@ const PlaceExtractPanel = ({ isOpen, onClose, onAddToMap, onShowDuplicate }) => 
     const bbox = whole ? found.bbox : squareAround(found.center, maxAreaKm2 * 0.95)
     const shortName = String(found.name || regionString).split(',').slice(0, 2).join(',').trim()
     await runExtract('grid', bbox, whole ? shortName : `${shortName} (${maxAreaKm2} km² around its centre)`)
-  }, [extracting, findingRegion, region.country, regionString, maxAreaKm2, runExtract, setStatus])
+  }, [extracting, findingRegion, region, regionString, maxAreaKm2, runExtract, setStatus])
 
   // ---- Search tab ---------------------------------------------------------
 
@@ -555,28 +603,54 @@ const PlaceExtractPanel = ({ isOpen, onClose, onAddToMap, onShowDuplicate }) => 
   const regionFields = (
     <div className="grid grid-cols-2 gap-x-2.5 gap-y-2.5">
       {[
-        ['country', 'Country', 'India', 'col-span-2 sm:col-span-1', true],
-        ['state', 'State', 'Karnataka', 'col-span-2 sm:col-span-1', false],
-        ['district', 'District', 'Dakshina Kannada', '', false],
-        ['taluk', 'Taluk', 'Puttur', '', false],
-        ['village', 'Village / town', 'e.g. Kadaba', 'col-span-2', false],
-      ].map(([key, label, placeholder, span, required]) => (
-        <label key={key} className={`block min-w-0 ${span}`}>
-          <span className="mb-1 block text-[11px] font-semibold text-slate-600">
-            {label}
-            {required && <span className="ml-0.5 text-rose-500">*</span>}
-          </span>
-          <input
-            type="text"
-            value={region[key]}
-            onChange={setRegionField(key)}
-            placeholder={placeholder}
-            autoComplete="off"
-            className={FIELD_CLASS}
-            onKeyDown={(e) => e.key === 'Enter' && extractRegion()}
-          />
-        </label>
-      ))}
+        ['country', 'Country', 'India', 'col-span-2 sm:col-span-1', true, null, ''],
+        ['state', 'State', 'Karnataka', 'col-span-2 sm:col-span-1', false, stateOptions, 'Select state'],
+        ['district', 'District', 'Dakshina Kannada', '', false, districtOptions, region.state ? 'Select district' : 'Select state first'],
+        ['taluk', 'Taluk', 'Puttur', '', false, talukOptions, region.district ? 'Select taluk' : 'Select district first'],
+        ['village', 'Village / town', 'e.g. Kadaba', 'col-span-2', false, null, ''],
+      ].map(([key, label, placeholder, span, required, options, emptyLabel]) => {
+        // A dropdown when we have a list for this level. While the lists are loaded but the
+        // level above is not chosen yet, the dropdown is shown disabled with a hint.
+        // No list at all (not India, lists unavailable, or the map has none for this
+        // district) → a plain text input, so the name can still be typed.
+        const listsReady = isIndia && adminStates.length > 0
+        const waitingForParent =
+          listsReady && ((key === 'district' && !region.state) || (key === 'taluk' && !region.district))
+        const useSelect = options && (options.length > 0 || waitingForParent)
+        return (
+          <label key={key} className={`block min-w-0 ${span}`}>
+            <span className="mb-1 block text-[11px] font-semibold text-slate-600">
+              {label}
+              {required && <span className="ml-0.5 text-rose-500">*</span>}
+            </span>
+            {useSelect ? (
+              <select
+                value={region[key]}
+                onChange={setRegionField(key)}
+                disabled={waitingForParent}
+                className={`${FIELD_CLASS} appearance-auto pr-1 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
+              >
+                <option value="">{emptyLabel}</option>
+                {options.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type="text"
+                value={region[key]}
+                onChange={setRegionField(key)}
+                placeholder={placeholder}
+                autoComplete="off"
+                className={FIELD_CLASS}
+                onKeyDown={(e) => e.key === 'Enter' && extractRegion()}
+              />
+            )}
+          </label>
+        )
+      })}
     </div>
   )
 

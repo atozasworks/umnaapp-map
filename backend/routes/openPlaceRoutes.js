@@ -23,6 +23,8 @@ import {
 } from '../services/openPlaceRegionJob.js'
 import { isPlaceDeleteAdmin } from '../utils/placeOwnership.js'
 import { ensureAreaImported } from '../services/openPlaceImport.js'
+import { lookupRegionParts } from '../services/openPlaceRegionLookup.js'
+import { getIndiaAdminAreas } from '../services/indiaAdminAreas.js'
 
 const router = express.Router()
 
@@ -43,6 +45,24 @@ function parseRing(raw) {
   if (fLng !== lLng || fLat !== lLat) ring.push([fLng, fLat])
   return ring.length >= 4 ? ring : null
 }
+
+/**
+ * @route GET /api/map/open-places/admin-areas
+ * @desc India's states with their districts and taluks, for the extractor's dropdowns
+ */
+router.get(
+  '/open-places/admin-areas',
+  authenticateToken,
+  rateLimitMiddleware('open-places:admin-areas', 30, 60),
+  (req, res) => {
+    const areas = getIndiaAdminAreas()
+    // The list changes only when the data file is rebuilt, so the browser may keep it for an
+    // hour. An empty answer (data file missing) must never be kept: the dropdowns would stay
+    // hidden long after the file is in place.
+    res.set('Cache-Control', areas.states?.length > 0 ? 'private, max-age=3600' : 'no-store')
+    res.json(areas)
+  }
+)
 
 /**
  * @route GET /api/map/open-places/status
@@ -72,11 +92,27 @@ router.get(
   '/open-places/region',
   authenticateToken,
   rateLimitMiddleware('open-places:region', 30, 60),
-  [query('q').trim().isLength({ min: 2, max: 300 }).withMessage('q is required (2-300 chars)')],
+  [
+    query('q').trim().isLength({ min: 2, max: 300 }).withMessage('q is required (2-300 chars)'),
+    ...['village', 'taluk', 'district', 'state', 'country'].map((f) => query(f).optional().trim().isLength({ max: 100 })),
+  ],
   async (req, res) => {
     const errors = validationResult(req)
     if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() })
     try {
+      const { village, taluk, district, state, country } = req.query
+      // The extractor sends the fields separately so the lookup can retry without the
+      // taluk and tolerate a different spelling of the village; plain `q` still works.
+      if (village || taluk || district || state || country) {
+        const result = await lookupRegionParts({ village, taluk, district, state, country })
+        if (!result.found) {
+          return res
+            .status(404)
+            .json({ error: 'REGION_NOT_FOUND', message: 'Region not found', suggestions: result.suggestions })
+        }
+        const { found: _found, ...region } = result
+        return res.json(region)
+      }
       const region = await lookupRegion(req.query.q)
       if (!region) return res.status(404).json({ error: 'REGION_NOT_FOUND', message: 'Region not found' })
       res.json(region)
