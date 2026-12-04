@@ -18,6 +18,7 @@ import {
 import { displayCategoryForPlace } from '../utils/googlePlaceCategory'
 import { isFestivalPlace, festivalStatus, festivalCountdownLabel, formatFestivalWindow } from '../utils/festival'
 import { isOsmPlace, isPersistedPlaceId } from '../utils/placeSource'
+import { getAppOrigin } from '../utils/apiBase'
 
 const CATEGORY_ICONS = {
   Restaurant: '🍽️', Hospital: '🏥', Hotel: '🏨', Parking: '🅿️', Shop: '🛍️',
@@ -316,7 +317,14 @@ export default function PlaceDetailPanel({
   const heroPhoto = heroPhotos[heroIndex] || heroPhotos[0] || null
 
   const handleShare = async () => {
-    const mapUrl = `https://maps.google.com/?q=${place.latitude},${place.longitude}`
+    // Our own link, so it opens this place on this map (not Google Maps). The id opens
+    // the details; the coordinates are the fallback when the place cannot be loaded.
+    const query = new URLSearchParams()
+    if (hasUnifiedDetail && place.id != null) query.set('place', String(place.id))
+    query.set('lat', Number(place.latitude).toFixed(6))
+    query.set('lng', Number(place.longitude).toFixed(6))
+    query.set('z', '17')
+    const mapUrl = `${getAppOrigin()}/?${query.toString()}`
     const text = `${name} (${category})`
     if (navigator.share) {
       try {

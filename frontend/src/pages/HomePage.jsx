@@ -1687,6 +1687,82 @@ const HomePage = () => {
     }
   }, [])
 
+  // Place deep links (shared links, My Contributions, public profiles):
+  //   /?place=<id>[&lat=&lng=]          → open that place's details
+  //   /?lat=<lat>&lng=<lng>[&z=<zoom>]  → go to the spot; open the place that sits there,
+  //                                       otherwise drop a pin on it
+  // Runs once the map is ready, and once per distinct link.
+  const deepLinkHandledRef = useRef(null)
+  /** Much tighter than a map tap: a shared coordinate must not open a neighbouring shop. */
+  const DEEP_LINK_MATCH_DEG = 0.00008
+  useEffect(() => {
+    if (mapReadyTick === 0) return
+    const params = new URLSearchParams(location.search)
+    const placeId = (params.get('place') || '').trim()
+    const lat = parseFloat(params.get('lat'))
+    const lng = parseFloat(params.get('lng'))
+    const hasSpot =
+      Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+    if (!placeId && !hasSpot) return
+    if (deepLinkHandledRef.current === location.search) return
+    deepLinkHandledRef.current = location.search
+
+    const zoomParam = parseFloat(params.get('z'))
+    const zoom = Math.min(Math.max(Number.isFinite(zoomParam) ? zoomParam : 16, 3), 20)
+
+    const goToSpot = async () => {
+      // Is there a place exactly on this spot? Ask the server for the few metres around
+      // it: the map's own place list is loaded only after the map has moved there.
+      let here = findPlaceNearCoordinates(lat, lng, DEEP_LINK_MATCH_DEG)
+      if (!here) {
+        try {
+          const { data } = await api.get('/map/places', {
+            params: {
+              includeOsm: 'true',
+              minLat: lat - DEEP_LINK_MATCH_DEG,
+              maxLat: lat + DEEP_LINK_MATCH_DEG,
+              minLng: lng - DEEP_LINK_MATCH_DEG,
+              maxLng: lng + DEEP_LINK_MATCH_DEG,
+              limit: 20,
+            },
+          })
+          const near = (Array.isArray(data?.places) ? data.places : [])
+            .filter((p) => Number.isFinite(p.latitude) && Number.isFinite(p.longitude))
+            .map((p) => ({ p, d: Math.hypot(p.latitude - lat, p.longitude - lng) }))
+            .sort((a, b) => a.d - b.d)[0]
+          if (near && near.d <= DEEP_LINK_MATCH_DEG) here = near.p
+        } catch {
+          /* fall through to a plain pin */
+        }
+      }
+      if (here) {
+        openPlaceDetail(here, { fly: true })
+        return
+      }
+      let name = `${lat.toFixed(6)}, ${lng.toFixed(6)}`
+      try {
+        const { data } = await api.get('/map/reverse', { params: { lat, lng } })
+        if (data?.displayName) name = data.displayName
+      } catch {
+        /* keep the coordinates as the label */
+      }
+      mapRef.current?.showSearchedLocation?.({ lat, lng, name, displayName: name }, { zoom })
+    }
+
+    if (placeId) {
+      api
+        .get(`/map/places/${encodeURIComponent(placeId)}`)
+        .then(({ data }) => openPlaceDetail(data, { fly: true }))
+        .catch(() => {
+          if (hasSpot) goToSpot()
+          else showToast('This place is not available. It may have been removed or is waiting for approval.', 'error')
+        })
+    } else {
+      goToSpot()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapReadyTick, location.search])
+
   // Focus a place when arriving from the notifications page (router state).
   useEffect(() => {
     const focusPlace = location.state?.focusPlace
