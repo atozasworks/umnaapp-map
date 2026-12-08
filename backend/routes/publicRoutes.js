@@ -44,7 +44,7 @@ const router = express.Router()
 const publicCors = cors({
   origin: true,
   methods: ['GET', 'OPTIONS'],
-  allowedHeaders: ['Accept', 'Content-Type', 'Authorization', 'X-Api-Key', 'X-Umna-Surface'],
+  allowedHeaders: ['Accept', 'Content-Type', 'Authorization', 'X-Api-Key', 'X-Umna-Surface', 'X-Umna-Embed-Parent'],
   exposedHeaders: ['X-RateLimit-Limit', 'X-RateLimit-Remaining', 'Retry-After'],
   credentials: false,
   maxAge: 86400,

@@ -57,6 +57,70 @@ export function isWellFormedApiKey(raw) {
   )
 }
 
+export const MAX_ALLOWED_ORIGINS = 20
+const ORIGIN_PATTERN = /^(https?):\/\/(\*\.)?([a-z0-9-]+(\.[a-z0-9-]+)*)(:\d{1,5})?$/
+
+/**
+ * Parse website restrictions typed by a key owner.
+ * Accepts an array or a newline/comma separated string of origins such as
+ * https://example.com, http://localhost:3000 or https://*.example.com.
+ * Paths and trailing slashes are dropped. Throws a 400 error on bad input.
+ */
+export function normalizeAllowedOrigins(input) {
+  const parts = Array.isArray(input) ? input : String(input ?? '').split(/[\n,]/)
+  const out = []
+  for (const part of parts) {
+    let value = String(part || '').trim().toLowerCase()
+    if (!value) continue
+    value = value.replace(/^((?:https?):\/\/[^/?#]+).*$/, '$1')
+    if (!ORIGIN_PATTERN.test(value)) {
+      const err = new Error(
+        `Invalid website "${String(part).trim()}". Use a full origin like https://example.com or https://*.example.com`
+      )
+      err.status = 400
+      throw err
+    }
+    if (!out.includes(value)) out.push(value)
+  }
+  if (out.length > MAX_ALLOWED_ORIGINS) {
+    const err = new Error(`You can add up to ${MAX_ALLOWED_ORIGINS} websites per key`)
+    err.status = 400
+    throw err
+  }
+  return out
+}
+
+/** True when `origin` (e.g. https://app.example.com) matches one allowed entry. */
+export function originMatches(allowedList, origin) {
+  const list = Array.isArray(allowedList) ? allowedList.filter(Boolean) : []
+  if (!list.length) return true
+  let target
+  try {
+    target = new URL(String(origin || ''))
+  } catch {
+    return false
+  }
+  if (target.origin === 'null') return false
+  return list.some((entry) => {
+    const allowed = String(entry).toLowerCase().replace(/\/+$/, '')
+    const wildcard = allowed.match(/^(https?):\/\/\*\.(.+)$/)
+    if (wildcard) {
+      const [, scheme, rest] = wildcard
+      const [suffixHost, suffixPort = ''] = rest.split(':')
+      return (
+        target.protocol === `${scheme}:` &&
+        target.hostname.endsWith(`.${suffixHost}`) &&
+        target.port === suffixPort
+      )
+    }
+    try {
+      return new URL(allowed).origin === target.origin
+    } catch {
+      return false
+    }
+  })
+}
+
 export function hasScope(row, name) {
   return (row?.scopes || []).some((scope) => String(scope).toLowerCase() === name)
 }

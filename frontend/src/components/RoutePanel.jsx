@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { useTranslate } from '../lib/i18n'
 import api from '../services/api'
+import { stagedPlaceSearch } from '../utils/stagedPlaceSearch'
 import { formatAddressSubtitle } from '../utils/formatAddress'
 import { parseQueryFromInput } from '../utils/parseSearchQuery'
 import {
@@ -138,32 +139,46 @@ const PlaceSearchInput = ({
     if (query.length < 2 || (value && value.name === query)) {
       setResults([])
       setShowResults(false)
+      // A search cancelled mid-flight never reports back — clear its spinner here.
+      setIsSearching(false)
       if (onResultsChange) onResultsChange([])
       return
     }
 
-    searchTimeoutRef.current = setTimeout(async () => {
+    // DB suggestions show first (ms); the geocoder results replace them (1–2 s).
+    let cancelSearch = null
+    searchTimeoutRef.current = setTimeout(() => {
+      let quickShown = false
       setIsSearching(true)
       setShowResults(true)
-      try {
-        const response = await api.get('/map/search-simple', {
-          params: { q: query },
-        })
-        const res = response.data.results || []
-        setResults(res)
-        setShowResults(true)
-        if (onResultsChange) onResultsChange(res)
-      } catch (err) {
-        console.error('Search error:', err)
-        setResults([])
-        if (onResultsChange) onResultsChange([])
-      } finally {
-        setIsSearching(false)
-      }
-    }, 200)
+      cancelSearch = stagedPlaceSearch(query, {
+        onQuick: (quick) => {
+          quickShown = true
+          setResults(quick)
+          setShowResults(true)
+        },
+        onFull: (res) => {
+          setResults(res)
+          setShowResults(true)
+          setIsSearching(false)
+          if (onResultsChange) onResultsChange(res)
+        },
+        onError: (err) => {
+          console.error('Search error:', err)
+          // Keep the DB suggestions if they are already on screen.
+          if (!quickShown) {
+            setResults([])
+            if (onResultsChange) onResultsChange([])
+          }
+          setIsSearching(false)
+        },
+      })
+    }, 180)
 
     return () => {
       if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current)
+      // A superseded query must not paint over the newer one.
+      if (cancelSearch) cancelSearch()
     }
   }, [query])
 

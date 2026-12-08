@@ -105,7 +105,43 @@ export function parseAddressComponents(components) {
   }
 }
 
-/** Build DB fields from API / extraction payload. */
+/**
+ * Request keys that feed each detail column. Used for partial updates so a
+ * column is only written when the caller actually sent one of its inputs.
+ */
+const ADDRESS_COMPONENT_KEYS = ['address_components', 'addressComponents']
+const TYPES_KEYS = ['types', 'google_types', 'googleTypes']
+const DETAIL_FIELD_SOURCES = {
+  mapRenderingConfig: ['mapRenderingConfig', 'map_rendering_config'],
+  googlePlaceId: ['place_id', 'placeId', 'google_place_id', 'googlePlaceId'],
+  googleType: ['type', 'google_type', 'googleType', ...TYPES_KEYS],
+  googleTypes: TYPES_KEYS,
+  googleMapsUrl: ['maps_url', 'google_maps_url', 'googleMapsUrl', 'url'],
+  vicinity: ['vicinity'],
+  fullAddress: ['address', 'full_address', 'fullAddress', 'formatted_address'],
+  village: ['village', ...ADDRESS_COMPONENT_KEYS],
+  taluk: ['taluk', ...ADDRESS_COMPONENT_KEYS],
+  district: ['district', ...ADDRESS_COMPONENT_KEYS],
+  state: ['state', ...ADDRESS_COMPONENT_KEYS],
+  country: ['country', ...ADDRESS_COMPONENT_KEYS],
+  pincode: ['pincode', ...ADDRESS_COMPONENT_KEYS],
+  phone: ['phone', 'formatted_phone_number', 'international_phone_number'],
+  website: ['website'],
+  rating: ['rating'],
+  reviewCount: ['review_count', 'reviewCount', 'user_ratings_total'],
+  openingHours: ['opening_hours', 'openingHours'],
+  businessStatus: ['business_status', 'businessStatus'],
+  description: ['description', 'editorial_summary', 'editorialSummary'],
+  googleReviews: ['google_reviews', 'googleReviews', 'reviews'],
+  nearbyPlaces: ['nearby_places', 'nearbyPlaces'],
+  googlePhotos: ['google_photos', 'googlePhotos', 'photos'],
+}
+
+/**
+ * Build DB fields from API / extraction payload.
+ * With `forUpdate: true` only columns whose inputs are present in `item` are
+ * returned, so a partial edit never nulls the columns it did not mention.
+ */
 export function buildPlaceDetailFields(item, regionDefaults = {}, { forUpdate = false } = {}) {
   const addrParts =
     item.address_components || item.addressComponents
@@ -139,7 +175,7 @@ export function buildPlaceDetailFields(item, regionDefaults = {}, { forUpdate = 
     { zoomLevel: zoomForRender }
   )
 
-  return {
+  const fields = {
     mapRenderingConfig,
     ...buildFestivalFields(item),
     googlePlaceId: str(item.place_id ?? item.placeId ?? item.google_place_id ?? item.googlePlaceId, 255),
@@ -166,6 +202,15 @@ export function buildPlaceDetailFields(item, regionDefaults = {}, { forUpdate = 
     googlePhotos,
     ...(extractedAt && !Number.isNaN(extractedAt.getTime()) ? { extractedAt } : {}),
   }
+
+  if (forUpdate) {
+    for (const [field, sources] of Object.entries(DETAIL_FIELD_SOURCES)) {
+      const sent = sources.some((key) => Object.prototype.hasOwnProperty.call(item, key))
+      if (!sent) delete fields[field]
+    }
+  }
+
+  return fields
 }
 
 /** API response shape for OSM planet_osm_* place detail views. */
@@ -211,7 +256,7 @@ export function serializeOsmPlace(p) {
 }
 
 /** API response shape for admin / detail views. */
-export function serializePlace(p) {
+export function serializePlace(p, { includeEmail = false } = {}) {
   if (!p) return null
   const name = p.placeNameEn ?? p.name
   const category = resolvePlaceCategory({
@@ -233,7 +278,8 @@ export function serializePlace(p) {
     zoomLevel: p.zoomLevel,
     userId: p.userId,
     user_name: p.userName,
-    user_email: p.userEmail,
+    // Contributor email is private — only admin responses opt in.
+    ...(includeEmail ? { user_email: p.userEmail } : {}),
     source: p.source,
     approvalStatus: p.approvalStatus,
     approvedAt: p.approvedAt,

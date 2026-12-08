@@ -22,7 +22,19 @@ const FEATURES = [
 ]
 
 const FEATURE_LABELS = { map: 'Map', places: 'Search', directions: 'Directions' }
-const EMPTY_FORM = { name: '', features: { map: true, places: false, directions: false } }
+const EMPTY_FORM = {
+  name: '',
+  features: { map: true, places: false, directions: false },
+  allowedOrigins: '',
+}
+
+/** Textarea text (one website per line) → list sent to the API. */
+function parseOriginsText(text) {
+  return String(text || '')
+    .split(/[\n,]/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
 
 function applyFeatureSelection(current, id) {
   const turningOn = !current[id]
@@ -163,7 +175,11 @@ const km = (route.distance / 1000).toFixed(1);`,
     setSaving(true)
     setError('')
     try {
-      const { data } = await api.post('/api-keys', { name: form.name.trim(), features })
+      const { data } = await api.post('/api-keys', {
+        name: form.name.trim(),
+        features,
+        allowedOrigins: parseOriginsText(form.allowedOrigins),
+      })
       setKeys((prev) => [data.key, ...prev])
       setRevealed((prev) => ({ ...prev, [data.key.id]: true }))
       setCreating(false)
@@ -214,6 +230,7 @@ const km = (route.distance / 1000).toFixed(1);`,
       const { data } = await api.patch(`/api-keys/${editing.id}`, {
         name: editing.name.trim(),
         features,
+        allowedOrigins: parseOriginsText(editing.allowedOrigins),
       })
       setKeys((prev) => prev.map((k) => (k.id === editing.id ? data.key : k)))
       setEditing(null)
@@ -315,6 +332,19 @@ const km = (route.distance / 1000).toFixed(1);`,
                       </div>
                     </div>
 
+                    <p className="text-xs text-slate-500">
+                      {item.allowedOrigins?.length ? (
+                        <>
+                          Websites:{' '}
+                          <span className="text-slate-700">{item.allowedOrigins.join(', ')}</span>
+                        </>
+                      ) : (
+                        <span className="text-amber-700">
+                          No website restriction: anyone who has this key can use it.
+                        </span>
+                      )}
+                    </p>
+
                     <div className="flex flex-col sm:flex-row gap-2">
                       <code className="flex-1 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs break-all">
                         {open ? item.key || 'Regenerate this key to copy a new secret.' : masked}
@@ -352,10 +382,11 @@ const km = (route.distance / 1000).toFixed(1);`,
                               places: item.features.includes('places'),
                               directions: item.features.includes('directions'),
                             },
+                            allowedOrigins: (item.allowedOrigins || []).join('\n'),
                           })
                         }
                       >
-                        Edit features
+                        Edit key
                       </button>
                       <button
                         type="button"
@@ -459,6 +490,10 @@ const km = (route.distance / 1000).toFixed(1);`,
               </label>
             ))}
           </div>
+          <WebsiteRestrictions
+            value={form.allowedOrigins}
+            onChange={(value) => setForm((prev) => ({ ...prev, allowedOrigins: value }))}
+          />
           <button
             type="button"
             disabled={saving}
@@ -471,7 +506,7 @@ const km = (route.distance / 1000).toFixed(1);`,
       )}
 
       {editing && (
-        <Modal title="Edit features" onClose={() => setEditing(null)}>
+        <Modal title="Edit API key" onClose={() => setEditing(null)}>
           <label className="block text-sm font-medium mb-1">Name</label>
           <input
             value={editing.name}
@@ -499,6 +534,10 @@ const km = (route.distance / 1000).toFixed(1);`,
               </label>
             ))}
           </div>
+          <WebsiteRestrictions
+            value={editing.allowedOrigins}
+            onChange={(value) => setEditing((prev) => ({ ...prev, allowedOrigins: value }))}
+          />
           <button
             type="button"
             disabled={busyId === editing.id + 'edit'}
@@ -519,10 +558,30 @@ const km = (route.distance / 1000).toFixed(1);`,
   )
 }
 
+function WebsiteRestrictions({ value, onChange }) {
+  return (
+    <div className="mb-5">
+      <label className="block text-sm font-medium mb-1">Website restrictions (optional)</label>
+      <p className="text-xs text-slate-500 mb-2">
+        One website per line, e.g. <code>https://example.com</code> or <code>https://*.example.com</code>.
+        Leave empty to allow the key from anywhere. Server-to-server calls that send no Origin or Referer are
+        blocked once a website is added.
+      </p>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        rows={3}
+        placeholder={'https://example.com\nhttps://*.example.com'}
+        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono"
+      />
+    </div>
+  )
+}
+
 function Modal({ title, onClose, children }) {
   return (
     <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/40 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+      <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button type="button" onClick={onClose} className="text-sm text-slate-500" aria-label="Close">

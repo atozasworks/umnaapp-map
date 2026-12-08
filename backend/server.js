@@ -21,8 +21,8 @@ import openPlaceRoutes from './routes/openPlaceRoutes.js'
 import surveyRoutes from './routes/surveyRoutes.js'
 import publicRoutes from './routes/publicRoutes.js'
 import apiKeyRoutes from './routes/apiKeyRoutes.js'
-import { findActiveApiKey } from './services/apiKeyService.js'
-import { hasScope } from './utils/apiKeyCrypto.js'
+import { findActiveApiKey, flushApiKeyUsage } from './services/apiKeyService.js'
+import { hasScope, originMatches } from './utils/apiKeyCrypto.js'
 import vehicleRoutes from './routes/vehicleRoutes.js'
 import adminRoutes from './routes/adminRoutes.js'
 import notificationRoutes from './routes/notificationRoutes.js'
@@ -289,6 +289,11 @@ publicMapsNsp.use(async (socket, next) => {
     if (!hasScope(row, 'map')) {
       return next(new Error('A valid API key with the Map feature is required'))
     }
+    // Website restrictions: the embed page reports the site that framed it.
+    const parent = socket.handshake.auth?.parent || socket.handshake.headers?.origin || ''
+    if (!originMatches(row.allowedOrigins, typeof parent === 'string' ? parent : '')) {
+      return next(new Error('This API key is not allowed from this origin'))
+    }
     socket.data.apiKeyId = row.id
     return next()
   } catch (error) {
@@ -317,18 +322,24 @@ io.on('connection', async (socket) => {
 
   // Vehicle tracking: Join vehicle room
   socket.on('vehicle:join', async (data) => {
-    const { vehicleId } = data
-    if (!vehicleId) {
+    const { vehicleId } = data || {}
+    if (!vehicleId || typeof vehicleId !== 'string') {
       return socket.emit('error', { message: 'Vehicle ID required' })
     }
 
     // Verify user owns the vehicle
-    const vehicle = await prisma.vehicle.findFirst({
-      where: {
-        id: vehicleId,
-        userId: socket.userId,
-      },
-    })
+    let vehicle
+    try {
+      vehicle = await prisma.vehicle.findFirst({
+        where: {
+          id: vehicleId,
+          userId: socket.userId,
+        },
+      })
+    } catch (error) {
+      console.error('vehicle:join error:', error?.message || error)
+      return socket.emit('error', { message: 'Failed to join vehicle room' })
+    }
 
     if (!vehicle) {
       return socket.emit('error', { message: 'Vehicle not found or access denied' })
@@ -341,8 +352,8 @@ io.on('connection', async (socket) => {
 
   // Vehicle tracking: Leave vehicle room
   socket.on('vehicle:leave', (data) => {
-    const { vehicleId } = data
-    if (vehicleId) {
+    const { vehicleId } = data || {}
+    if (vehicleId && typeof vehicleId === 'string') {
       socket.leave(`vehicle:${vehicleId}`)
       socket.emit('vehicle:left', { vehicleId })
     }
@@ -350,9 +361,14 @@ io.on('connection', async (socket) => {
 
   // Vehicle location update (from mobile/device)
   socket.on('vehicle:location', async (data) => {
-    const { vehicleId, latitude, longitude, accuracy, speed, heading } = data
+    const { vehicleId, latitude, longitude, accuracy, speed, heading } = data || {}
 
-    if (!vehicleId || !latitude || !longitude) {
+    if (
+      !vehicleId ||
+      typeof vehicleId !== 'string' ||
+      !Number.isFinite(parseFloat(latitude)) ||
+      !Number.isFinite(parseFloat(longitude))
+    ) {
       return socket.emit('error', { message: 'Missing required location data' })
     }
 
@@ -489,9 +505,16 @@ startServer().catch((err) => {
   process.exit(1)
 })
 
+// An async route/socket handler that throws without a try/catch must not take
+// the whole server down (Node exits on unhandled rejections by default).
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled promise rejection:', reason)
+})
+
 // Graceful shutdown
 process.on('SIGTERM', async () => {
   console.log('SIGTERM received, shutting down gracefully')
+  await flushApiKeyUsage().catch(() => {})
   await prisma.$disconnect()
   httpServer.close(() => {
     console.log('Server closed')

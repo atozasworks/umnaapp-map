@@ -34,6 +34,12 @@ const SearchBar = ({
   const [isFocused, setIsFocused] = useState(false)
   const searchTimeoutRef = useRef(null)
   const resultsRef = useRef(null)
+  // Type-ahead bookkeeping: cancel/ignore superseded requests, remember answers
+  // already fetched, and skip the search fired by picking a suggestion.
+  const searchSeqRef = useRef(0)
+  const abortRef = useRef(null)
+  const queryCacheRef = useRef(new Map())
+  const skipNextSearchRef = useRef(false)
 
   // Convert user places (from DB) to search result format
   const dbResults = userPlaces.map((p) => ({
@@ -41,56 +47,145 @@ const SearchBar = ({
     displayName: p.name,
     lat: p.latitude,
     lng: p.longitude,
-    address: p.category ? { county: p.category } : null,
+    address: null,
+    category: p.category || null,
   }))
 
-  // Debounced search
+  // Type-ahead search, fastest source first:
+  //   1. saved places already in memory  → shown on the keystroke itself
+  //   2. /map/search-suggest (our own DB) → a few ms after the debounce
+  //   3. /map/search-simple (geocoders)   → replaces the list when it arrives (1–2 s)
   useEffect(() => {
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current)
     }
+    // Whatever was in flight is for an older query.
+    abortRef.current?.abort()
+    const seq = ++searchSeqRef.current
 
     const searchQ = query.trim()
     if (searchQ.length < 2) {
+      skipNextSearchRef.current = false
       setResults([])
       setSearchError(false)
+      setIsSearching(false)
       if (onResultsChange) onResultsChange([])
       setShowResults(false)
       return
     }
 
-    searchTimeoutRef.current = setTimeout(async () => {
-      setIsSearching(true)
+    // Picking a suggestion writes its title into the box — that is not a new search.
+    if (skipNextSearchRef.current) {
+      skipNextSearchRef.current = false
+      setIsSearching(false)
+      return
+    }
+
+    const cacheKey = searchQ.toLowerCase()
+    const cached = queryCacheRef.current.get(cacheKey)
+    if (cached) {
+      setResults(cached.results)
       setSearchError(false)
-      setUpstreamUnavailable(false)
-      try {
-        const response = await api.get('/map/search-simple', {
-          params: { q: searchQ },
-        })
-        const resultsData = response.data.results || []
-        setResults(resultsData)
-        setSearchError(false)
-        setUpstreamUnavailable(Boolean(response.data.upstreamUnavailable))
-        setShowResults(true)
-        if (onResultsChange) onResultsChange(resultsData)
-      } catch (error) {
-        console.error('Search error:', error)
-        setResults([])
-        setSearchError(true)
-        setUpstreamUnavailable(false)
-        setShowResults(true)
-        if (onResultsChange) onResultsChange([])
-      } finally {
-        setIsSearching(false)
+      setUpstreamUnavailable(cached.upstreamUnavailable)
+      setIsSearching(false)
+      setShowResults(true)
+      if (onResultsChange) onResultsChange(cached.results)
+      return
+    }
+
+    const mergeUnique = (...lists) => {
+      const seen = new Set()
+      const out = []
+      for (const item of lists.flat()) {
+        const key = String(item.placeId ?? `${item.lat},${item.lng}`)
+        if (seen.has(key)) continue
+        seen.add(key)
+        out.push(item)
       }
-    }, 250)
+      return out
+    }
+
+    // 1. Instant: saved places whose name matches what has been typed so far.
+    const needle = cacheKey
+    const savedMatches = dbResults.filter((r) =>
+      String(r.displayName || '').toLowerCase().includes(needle)
+    )
+    setSearchError(false)
+    setUpstreamUnavailable(false)
+    setIsSearching(true)
+    if (savedMatches.length > 0) {
+      setResults(savedMatches)
+      setShowResults(true)
+    }
+
+    searchTimeoutRef.current = setTimeout(() => {
+      const controller = new AbortController()
+      abortRef.current = controller
+      const isCurrent = () => seq === searchSeqRef.current
+      let fullDone = false
+      let shownCount = savedMatches.length
+
+      // 2. Fast suggestions from our own database.
+      api
+        .get('/map/search-suggest', { params: { q: searchQ }, signal: controller.signal })
+        .then((response) => {
+          if (!isCurrent() || fullDone) return
+          const quick = mergeUnique(savedMatches, response.data.results || [])
+          if (quick.length === 0) return
+          shownCount = quick.length
+          setResults(quick)
+          setShowResults(true)
+        })
+        .catch(() => {
+          /* best effort — the full search below still answers */
+        })
+
+      // 3. Full search (adds the geocoders).
+      api
+        .get('/map/search-simple', { params: { q: searchQ }, signal: controller.signal })
+        .then((response) => {
+          if (!isCurrent()) return
+          fullDone = true
+          const resultsData = response.data.results || []
+          const unavailable = Boolean(response.data.upstreamUnavailable)
+          // Do not remember an outage — the next attempt should retry.
+          if (!unavailable) {
+            if (queryCacheRef.current.size >= 50) {
+              queryCacheRef.current.delete(queryCacheRef.current.keys().next().value)
+            }
+            queryCacheRef.current.set(cacheKey, { results: resultsData, upstreamUnavailable: false })
+          }
+          setResults(resultsData)
+          setSearchError(false)
+          setUpstreamUnavailable(unavailable)
+          setShowResults(true)
+          setIsSearching(false)
+          if (onResultsChange) onResultsChange(resultsData)
+        })
+        .catch((error) => {
+          if (!isCurrent() || controller.signal.aborted) return
+          fullDone = true
+          console.error('Search error:', error)
+          // Keep whatever quick suggestions are already on screen.
+          if (shownCount === 0) {
+            setResults([])
+            setSearchError(true)
+          }
+          setUpstreamUnavailable(false)
+          setShowResults(true)
+          setIsSearching(false)
+        })
+    }, 180)
 
     return () => {
       if (searchTimeoutRef.current) {
         clearTimeout(searchTimeoutRef.current)
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query])
+
+  useEffect(() => () => abortRef.current?.abort(), [])
 
   // When focused with empty/short query, show user's places from database
   useEffect(() => {
@@ -118,6 +213,7 @@ const SearchBar = ({
 
   const handleSelect = (result) => {
     const { title } = formatSearchSuggestion(result)
+    if (title !== query) skipNextSearchRef.current = true
     setQuery(title)
     setShowResults(false)
     if (onSelect) {

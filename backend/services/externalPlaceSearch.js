@@ -42,6 +42,30 @@ export function normalizeSearchRowAddress(row) {
   }
 }
 
+// Short-lived cache of geocoder answers. Type-ahead repeats the same prefixes
+// constantly (typing, backspacing, several users searching the same town), and
+// each miss costs a 1–2 s upstream round trip. Holds only public geocoder data.
+const EXTERNAL_CACHE_TTL_MS = 5 * 60 * 1000
+const EXTERNAL_CACHE_MAX = 500
+const externalCache = new Map()
+
+function externalCacheGet(key) {
+  const hit = externalCache.get(key)
+  if (!hit) return null
+  if (hit.expiresAt < Date.now()) {
+    externalCache.delete(key)
+    return null
+  }
+  return hit.value
+}
+
+function externalCacheSet(key, value) {
+  if (externalCache.size >= EXTERNAL_CACHE_MAX) {
+    externalCache.delete(externalCache.keys().next().value)
+  }
+  externalCache.set(key, { value, expiresAt: Date.now() + EXTERNAL_CACHE_TTL_MS })
+}
+
 /** Retry axios request on timeout, network, or server (5xx) errors */
 export async function axiosWithRetry(fn, { maxRetries = 3 } = {}) {
   let lastError
@@ -73,7 +97,25 @@ export async function axiosWithRetry(fn, { maxRetries = 3 } = {}) {
  *   3. umnaapp.in/map/nominatim/...      — optional (off by default; service is down on VPS)
  *   4. NOMINATIM_URL/search              — optional extra self-hosted Nominatim (if env set)
  */
-export async function searchExternalProviders(q, { limit = 10, lat, lng, radiusKm } = {}) {
+export async function searchExternalProviders(q, options = {}) {
+  const { limit = 10, lat, lng, radiusKm } = options
+  const cacheKey = [
+    String(q || '').trim().toLowerCase(),
+    limit,
+    Number.isFinite(lat) ? lat.toFixed(3) : '',
+    Number.isFinite(lng) ? lng.toFixed(3) : '',
+    radiusKm ?? '',
+  ].join('|')
+  const cached = externalCacheGet(cacheKey)
+  if (cached) return cached
+
+  const result = await fetchExternalProviders(q, options)
+  // Never cache an outage — the next keystroke should retry the upstreams.
+  if (!result.error) externalCacheSet(cacheKey, result)
+  return result
+}
+
+async function fetchExternalProviders(q, { limit = 10, lat, lng, radiusKm } = {}) {
   const hasOrigin = Number.isFinite(lat) && Number.isFinite(lng)
   const providers = [
     {

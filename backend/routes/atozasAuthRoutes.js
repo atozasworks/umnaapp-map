@@ -127,8 +127,19 @@ router.post('/email/verify-otp', async (req, res) => {
   try {
     const { email, otp } = req.body
     
-    if (!email || !otp) {
+    if (!email || !otp || typeof email !== 'string' || typeof otp !== 'string') {
       return res.status(400).json({ error: 'Email and OTP are required' })
+    }
+
+    // Cap guesses per email so a 6-digit OTP cannot be brute-forced
+    // (5 attempts per 10 minutes — the OTP lifetime).
+    const verifyKey = `otp-verify:${email.toLowerCase()}`
+    const verifyLimit = checkRateLimit(verifyKey, 5, 10 * 60 * 1000)
+    if (!verifyLimit.allowed) {
+      return res.status(429).json({
+        error: 'Too many incorrect attempts. Please request a new OTP later.',
+        retryAfter: Math.ceil((verifyLimit.resetAt - Date.now()) / 1000),
+      })
     }
     
     // Find valid OTP in Prisma database
@@ -172,6 +183,7 @@ router.post('/email/verify-otp', async (req, res) => {
       where: { id: validOtpRecord.id },
       data: { verified: true },
     })
+    rateLimitStore.delete(verifyKey)
     
     // Find or create user
     let user = await prisma.user.findUnique({

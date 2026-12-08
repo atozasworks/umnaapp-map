@@ -6,7 +6,7 @@
 
 /** Raster CARTO tiles require ?key= or they render an "API key required" watermark. */
 export const CARTO_API_KEY = String(
-  import.meta.env.VITE_CARTO_API_KEY || 'cb1_2ibu_1_f81be7b5227dc1beb016c42f'
+  import.meta.env.VITE_CARTO_API_KEY || ''
 ).trim()
 
 export const withCartoApiKey = (template) => {

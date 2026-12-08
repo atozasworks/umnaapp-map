@@ -9,10 +9,16 @@ import {
   hashApiKey,
   isWellFormedApiKey,
   mergeScopes,
+  normalizeAllowedOrigins,
 } from '../utils/apiKeyCrypto.js'
 
 const lookupCache = new Map()
 const NEGATIVE_TTL_MS = 5_000
+// Valid keys are cached briefly so each API call does not hit the database.
+// Revoke/regenerate/update/delete invalidate this cache on this instance;
+// other instances pick up the change within POSITIVE_TTL_MS.
+const POSITIVE_TTL_MS = 30_000
+const MAX_CACHE_ENTRIES = 5_000
 
 const pendingUsage = new Map()
 let flushTimer = null
@@ -28,6 +34,10 @@ function cacheGet(keyHash) {
 }
 
 function cacheSet(keyHash, row, ttl) {
+  if (lookupCache.size >= MAX_CACHE_ENTRIES) {
+    const oldest = lookupCache.keys().next().value
+    if (oldest !== undefined) lookupCache.delete(oldest)
+  }
   lookupCache.set(keyHash, { row, exp: Date.now() + ttl })
 }
 
@@ -82,6 +92,7 @@ function toOwnerDto(row) {
     key,
     keyPrefix: row.keyPrefix,
     features: featuresToList(row),
+    allowedOrigins: row.allowedOrigins || [],
     status: row.active ? 'active' : 'revoked',
     requestCount: row.requestCount,
     lastUsedAt: row.lastUsedAt,
@@ -108,7 +119,7 @@ export async function listApiKeys(userId) {
   return rows.map(toOwnerDto)
 }
 
-export async function createApiKey(userId, { name, features }) {
+export async function createApiKey(userId, { name, features, allowedOrigins }) {
   const trimmed = String(name || '').trim()
   if (trimmed.length < 1 || trimmed.length > 80) {
     const err = new Error('Key name must be 1–80 characters')
@@ -117,6 +128,7 @@ export async function createApiKey(userId, { name, features }) {
   }
   const scopes = mergeScopes([], features)
   assertFeatures(scopes)
+  const origins = normalizeAllowedOrigins(allowedOrigins)
 
   const count = await prisma.apiKey.count({ where: { userId } })
   if (count >= MAX_KEYS_PER_USER) {
@@ -135,7 +147,7 @@ export async function createApiKey(userId, { name, features }) {
       keyEncrypted: encryptApiKey(raw),
       plan: 'free',
       scopes,
-      allowedOrigins: [],
+      allowedOrigins: origins,
       active: true,
       rateLimitPerMin: DEFAULT_RATE_LIMIT_PER_MIN,
     },
@@ -153,7 +165,7 @@ async function ownKey(userId, id) {
   return row
 }
 
-export async function updateApiKey(userId, id, { name, features }) {
+export async function updateApiKey(userId, id, { name, features, allowedOrigins }) {
   const row = await ownKey(userId, id)
   const data = {}
   if (name != null) {
@@ -169,6 +181,9 @@ export async function updateApiKey(userId, id, { name, features }) {
     const scopes = mergeScopes(row.scopes, features)
     assertFeatures(scopes)
     data.scopes = scopes
+  }
+  if (allowedOrigins !== undefined) {
+    data.allowedOrigins = normalizeAllowedOrigins(allowedOrigins)
   }
   if (!Object.keys(data).length) return toOwnerDto(row)
   const updated = await prisma.apiKey.update({ where: { id: row.id }, data })
@@ -228,5 +243,6 @@ export async function findActiveApiKey(raw) {
     cacheSet(keyHash, null, NEGATIVE_TTL_MS)
     return null
   }
+  cacheSet(keyHash, row, POSITIVE_TTL_MS)
   return row
 }

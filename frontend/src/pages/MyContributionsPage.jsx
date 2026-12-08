@@ -51,6 +51,35 @@ export default function MyContributionsPage() {
     load()
   }, [load])
 
+  // Opened directly (bookmark, new tab) there is no history entry to go back to.
+  const goBack = useCallback(() => {
+    if (window.history.state?.idx > 0) navigate(-1)
+    else navigate('/', { replace: true })
+  }, [navigate])
+
+  const openPlace = useCallback(
+    (placeId) => {
+      if (placeId) navigate(`/?place=${encodeURIComponent(placeId)}`)
+    },
+    [navigate]
+  )
+
+  // Favourites: open the saved place itself; the coordinates (and saved name)
+  // are only the fallback when the place no longer resolves.
+  const openFavorite = useCallback(
+    (f) => {
+      const params = new URLSearchParams()
+      if (f.placeId) params.set('place', f.placeId)
+      if (Number.isFinite(f.latitude) && Number.isFinite(f.longitude)) {
+        params.set('lat', f.latitude)
+        params.set('lng', f.longitude)
+      }
+      if (f.name) params.set('name', f.name)
+      navigate(`/?${params.toString()}`)
+    },
+    [navigate]
+  )
+
   const stats = data?.stats
   const badges = data?.badges || []
 
@@ -60,7 +89,7 @@ export default function MyContributionsPage() {
         <div className="flex items-center gap-2 px-3 sm:px-4 h-14 max-w-3xl mx-auto w-full">
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={goBack}
             className="p-2 -ml-2 rounded-lg hover:bg-slate-100 text-slate-600"
             aria-label="Back"
           >
@@ -129,7 +158,7 @@ export default function MyContributionsPage() {
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() => navigate(`/?place=${p.id}`)}
+                    onClick={() => openPlace(p.id)}
                     className="w-full flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100 text-left hover:bg-slate-50"
                   >
                     <div className="flex-1 min-w-0">
@@ -141,19 +170,32 @@ export default function MyContributionsPage() {
                 ))}
 
               {tab === 'reviews' && data.reviews.map((r) => (
-                <div key={r.id} className="p-3 bg-white rounded-xl border border-slate-100">
-                  <div className="flex items-center justify-between">
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => openPlace(r.placeId)}
+                  className="w-full block p-3 bg-white rounded-xl border border-slate-100 text-left hover:bg-slate-50"
+                >
+                  <div className="flex items-center justify-between gap-2">
                     <p className="font-medium text-slate-800 truncate">{r.placeName || 'Place'}</p>
                     <span className="text-amber-500 text-sm">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
                   </div>
                   {r.comment && <p className="text-sm text-slate-600 mt-1">{r.comment}</p>}
-                </div>
+                </button>
               ))}
 
               {tab === 'photos' && (
                 <div className="grid grid-cols-3 gap-2">
                   {data.photos.map((ph) => (
-                    <img key={ph.id} src={ph.dataUrl} alt={ph.caption || ph.placeName || 'Photo'} className="aspect-square object-cover rounded-xl border border-slate-100" loading="lazy" decoding="async" />
+                    <button
+                      key={ph.id}
+                      type="button"
+                      onClick={() => openPlace(ph.placeId)}
+                      title={ph.placeName || undefined}
+                      className="block rounded-xl overflow-hidden border border-slate-100 hover:opacity-90"
+                    >
+                      <img src={ph.dataUrl} alt={ph.caption || ph.placeName || 'Photo'} className="w-full aspect-square object-cover" loading="lazy" decoding="async" />
+                    </button>
                   ))}
                 </div>
               )}
@@ -162,7 +204,7 @@ export default function MyContributionsPage() {
                 <button
                   key={f.id}
                   type="button"
-                  onClick={() => navigate(`/?lat=${f.latitude}&lng=${f.longitude}`)}
+                  onClick={() => openFavorite(f)}
                   className="w-full flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100 text-left hover:bg-slate-50"
                 >
                   <div className="flex-1 min-w-0">

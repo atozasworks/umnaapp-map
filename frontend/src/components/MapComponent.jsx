@@ -24,6 +24,7 @@ import {
   throttle,
 } from '../utils/userPlaceLabelLayout'
 import { isPersistedPlaceId } from '../utils/placeSource'
+import { createPlaceCategoryIconElement, PLACE_POI_ICON_PX } from '../utils/placeCategoryIcons'
 import { getOfflinePacksFlag, isViewportCovered } from '../utils/offlineMaps'
 import {
   mapUrlsToRetina,
@@ -447,7 +448,7 @@ const PLACE_LABEL_TEXT_SHADOW =
   + '1px 0 1px rgba(255,255,255,0.85), -1px 0 1px rgba(255,255,255,0.85), '
   + '0 1px 1px rgba(255,255,255,0.85), 0 -1px 1px rgba(255,255,255,0.85)'
 
-/** DOM marker: place name label only (no pin dots), Google Maps–style. */
+/** DOM marker, Google Maps–style: category icon on the spot + name beside it. */
 const createUserPlaceMarkerElement = (place, rendering = null) => {
   const render = rendering || resolvePlaceRendering(place, 15)
   const baseName = String(
@@ -457,17 +458,18 @@ const createUserPlaceMarkerElement = (place, rendering = null) => {
     || 'Place'
   )
   const isFestival = place?.category === 'Festival'
-  const displayName = isFestival ? `🎪 ${baseName}` : baseName
+  // The festival icon now marks these; no emoji prefix on the name.
+  const displayName = baseName
 
   const isPending = place?.approvalStatus === 'pending'
 
   const wrapper = document.createElement('div')
   wrapper.className = isPending ? 'user-place-marker user-place-marker--pending' : 'user-place-marker'
   if (isFestival) wrapper.classList.add('user-place-marker--festival')
-  wrapper.style.display = 'flex'
-  wrapper.style.flexDirection = 'column'
-  wrapper.style.alignItems = 'center'
-  wrapper.style.justifyContent = 'flex-end'
+  // The wrapper is exactly the icon; the label hangs off it (see applyLabelPlacement).
+  wrapper.style.position = 'relative'
+  wrapper.style.width = `${PLACE_POI_ICON_PX}px`
+  wrapper.style.height = `${PLACE_POI_ICON_PX}px`
   wrapper.style.cursor = 'pointer'
   wrapper.style.pointerEvents = 'none'
   wrapper.style.textAlign = 'center'
@@ -482,9 +484,7 @@ const createUserPlaceMarkerElement = (place, rendering = null) => {
   label.style.display = 'none'
   label.style.pointerEvents = 'none'
 
-  const anchor = document.createElement('div')
-  anchor.className = 'user-place-marker-anchor'
-  anchor.setAttribute('aria-hidden', 'true')
+  const anchor = createPlaceCategoryIconElement(place?.category)
   anchor.style.display = 'none'
 
   wrapper.style.zIndex = String(USER_PLACE_MARKER_Z_INDEX)
@@ -707,6 +707,24 @@ const MapComponent = forwardRef(({
   const initialGpsCenterTimerRef = useRef(null)
   const placePopupRef = useRef(null)
   const hasFittedUserPlacesRef = useRef(false)
+  /**
+   * The app opens by centring on the first GPS fix (or fitting the loaded places).
+   * Once the camera has been sent somewhere on purpose — a shared/deep link, a
+   * search result, a place the user opened, or the user's own pan/zoom — that
+   * opening move must not fire late and drag the map away. Call this first.
+   */
+  const cancelInitialAutoCenter = useCallback(() => {
+    hasFlownToUserRef.current = true
+    hasFittedUserPlacesRef.current = true
+    if (initialFlyFallbackTimerRef.current != null) {
+      clearTimeout(initialFlyFallbackTimerRef.current)
+      initialFlyFallbackTimerRef.current = null
+    }
+    if (initialGpsCenterTimerRef.current != null) {
+      clearTimeout(initialGpsCenterTimerRef.current)
+      initialGpsCenterTimerRef.current = null
+    }
+  }, [])
   const userPlaceMarkersRef = useRef({})
   const userPlaceCollisionRafRef = useRef(null)
   const streetTilesUrlRef = useRef(null)
@@ -1357,6 +1375,12 @@ const MapComponent = forwardRef(({
       }
     }
 
+    // The user took the camera themselves (drag, wheel, pinch) — leave it with them.
+    map.on('dragstart', cancelInitialAutoCenter)
+    map.on('zoomstart', (e) => {
+      if (e?.originalEvent) cancelInitialAutoCenter()
+    })
+
     map.on('load', () => {
       // Ensure the canvas matches the real container size before any camera move.
       map.resize()
@@ -1794,7 +1818,8 @@ const MapComponent = forwardRef(({
         el.addEventListener('click', onMarkerClick)
       }
 
-      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+      // Centre anchor: the category icon sits exactly on the place.
+      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
         .setLngLat([ll.lng, ll.lat])
         .addTo(map)
 
@@ -3344,6 +3369,7 @@ const MapComponent = forwardRef(({
     },
     flyTo: (options) => {
       if (mapRef.current) {
+        cancelInitialAutoCenter()
         mapRef.current.flyTo(options)
       }
     },
@@ -3403,6 +3429,7 @@ const MapComponent = forwardRef(({
     }),
     showSearchedLocation: (location, options = {}) => {
       if (!mapRef.current || !location) return
+      cancelInitialAutoCenter()
 
       const name = location.name || 'Searched Location'
 
@@ -3482,6 +3509,7 @@ const MapComponent = forwardRef(({
     flyToLiveShare: (markerId, options = {}) => {
       const marker = liveShareMarkersRef.current[markerId]
       if (!marker || !mapRef.current) return
+      cancelInitialAutoCenter()
       const lngLat = marker.getLngLat()
       mapRef.current.flyTo({
         center: [lngLat.lng, lngLat.lat],

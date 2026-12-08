@@ -291,7 +291,7 @@ router.get('/places/pending', async (req, res) => {
       }),
     ])
     const places = rows.map((p) => {
-      const s = enrichPlaceApprovalMeta(serializePlace(p))
+      const s = enrichPlaceApprovalMeta(serializePlace(p, { includeEmail: true }))
       return { ...s, displayName: s.name }
     })
     res.json({
@@ -332,7 +332,7 @@ router.get('/places/approved', async (req, res) => {
       }),
     ])
     const places = rows.map((p) => {
-      const s = enrichPlaceApprovalMeta(serializePlace(p))
+      const s = enrichPlaceApprovalMeta(serializePlace(p, { includeEmail: true }))
       return { ...s, displayName: s.name }
     })
     res.json({
@@ -440,7 +440,7 @@ router.get(
       ])
 
       res.json({
-        places: rows.map((p) => enrichPlaceApprovalMeta(serializePlace(p))),
+        places: rows.map((p) => enrichPlaceApprovalMeta(serializePlace(p, { includeEmail: true }))),
         page,
         limit,
         total,
@@ -513,7 +513,7 @@ router.get('/places/:id', async (req, res) => {
       },
     })
     if (!place) return res.status(404).json({ error: 'Place not found' })
-    const out = serializePlace(place)
+    const out = serializePlace(place, { includeEmail: true })
     out.photos = (place.photos || []).map((ph) => ({
       id: ph.id,
       caption: ph.caption,
@@ -632,7 +632,7 @@ router.patch(
       } else if (existing.approvalStatus === 'approved' && place.approvalStatus !== 'approved') {
         broadcastPlaceRemoved(place.id)
       }
-      res.json({ place: serializePlace(place) })
+      res.json({ place: serializePlace(place, { includeEmail: true }) })
     } catch (e) {
       console.error('admin place patch', e)
       res.status(500).json({ error: e.message })
@@ -687,7 +687,7 @@ router.patch('/places/:id/reject', async (req, res) => {
       note: 'Rejected by admin',
     })
     broadcastPlaceRemoved(id)
-    res.json({ success: true, place: serializePlace(place) })
+    res.json({ success: true, place: serializePlace(place, { includeEmail: true }) })
   } catch (e) {
     console.error('admin place reject', e)
     res.status(500).json({ error: e.message })
@@ -811,7 +811,7 @@ router.patch('/places/:id/approve', async (req, res) => {
       })
       broadcastPlaceUpsert(PLACE_EVENTS.APPROVED, place)
     }
-    res.json({ success: true, place: serializePlace(place) })
+    res.json({ success: true, place: serializePlace(place, { includeEmail: true }) })
   } catch (e) {
     console.error('admin places approve', e)
     res.status(500).json({ error: e.message })
@@ -876,7 +876,7 @@ router.post('/places/:id/restore/:auditId', async (req, res) => {
       changesOverride: changes,
       note: `Restored version from ${new Date(audit.createdAt).toISOString()}`,
     })
-    res.json({ success: true, place: serializePlace(place), restoredFrom: auditId })
+    res.json({ success: true, place: serializePlace(place, { includeEmail: true }), restoredFrom: auditId })
   } catch (e) {
     console.error('admin place restore', e)
     res.status(500).json({ error: e.message })

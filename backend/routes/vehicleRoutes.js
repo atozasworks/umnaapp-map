@@ -123,7 +123,9 @@ router.put(
   '/:id',
   authenticateToken,
   [
-    body('name').optional().trim().notEmpty(),
+    body('name').optional().isString().trim().notEmpty(),
+    body('licensePlate').optional({ nullable: true }).isString().trim(),
+    body('type').optional().isIn(['car', 'truck', 'bike', 'motorcycle', 'van', 'other']),
     body('status').optional().isIn(['idle', 'active', 'maintenance']),
   ],
   async (req, res) => {
@@ -144,9 +146,28 @@ router.put(
         return res.status(404).json({ error: 'Vehicle not found' })
       }
 
+      // Only these fields are client-editable — never pass req.body straight to
+      // Prisma (it would allow changing userId or running nested writes).
+      const data = {}
+      if (typeof req.body.name === 'string') data.name = req.body.name
+      if (typeof req.body.type === 'string') data.type = req.body.type
+      if (typeof req.body.status === 'string') data.status = req.body.status
+      if (req.body.licensePlate !== undefined) {
+        // Empty plate is stored as null so several plate-less vehicles can coexist
+        // under the unique constraint.
+        const plate = typeof req.body.licensePlate === 'string' ? req.body.licensePlate.trim() : ''
+        data.licensePlate = plate || null
+        if (plate && plate !== vehicle.licensePlate) {
+          const existing = await prisma.vehicle.findUnique({ where: { licensePlate: plate } })
+          if (existing && existing.id !== vehicle.id) {
+            return res.status(400).json({ error: 'License plate already registered' })
+          }
+        }
+      }
+
       const updated = await prisma.vehicle.update({
         where: { id: req.params.id },
-        data: req.body,
+        data,
       })
 
       res.json({ vehicle: updated })

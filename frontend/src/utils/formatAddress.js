@@ -170,6 +170,9 @@ export function formatSearchSuggestion(result) {
       .join(', ')
   }
 
+  // A place saved without any area details still gets a line: its category.
+  if (!subtitle && result?.category) subtitle = String(result.category).trim()
+
   return { title, subtitle }
 }
 

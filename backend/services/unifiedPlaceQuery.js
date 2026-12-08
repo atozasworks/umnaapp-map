@@ -80,6 +80,18 @@ export function dedupePlaces(layers) {
   return out
 }
 
+/** Nominatim-style address from a Place row, so suggestions can show taluk / district / state. */
+function dbRowAddress(p) {
+  const clean = (v) => (v != null && String(v).trim() ? String(v).trim() : undefined)
+  const address = {
+    village: clean(p.village),
+    taluk: clean(p.taluk),
+    state_district: clean(p.district),
+    state: clean(p.state),
+  }
+  return Object.values(address).some(Boolean) ? address : null
+}
+
 function dbRowToSearchResult(p) {
   return {
     placeId: p.id,
@@ -90,7 +102,9 @@ function dbRowToSearchResult(p) {
     lng: p.longitude,
     latitude: p.latitude,
     longitude: p.longitude,
-    address: p.category ? { county: p.category } : null,
+    // The category is its own field — it used to be passed off as `county`,
+    // which made the UI print it where the area belongs.
+    address: dbRowAddress(p),
     category: p.category,
     source: p.source || PLACE_SOURCES.CONTRIBUTION,
     isDbPlace: true,
@@ -169,6 +183,10 @@ export async function searchLocalPlaces(q, { viewerId, limit = 15 } = {}) {
       latitude: true,
       longitude: true,
       source: true,
+      village: true,
+      taluk: true,
+      district: true,
+      state: true,
     },
   })
   return rows.map(dbRowToSearchResult)
@@ -176,8 +194,13 @@ export async function searchLocalPlaces(q, { viewerId, limit = 15 } = {}) {
 
 /**
  * Unified text search: local DB + OSM DB + HTTP geocoders in parallel.
+ * `localOnly` skips the HTTP geocoders (the slow part) — used for instant
+ * type-ahead suggestions while the full search is still in flight.
  */
-export async function unifiedTextSearch(q, { viewerId, limit = 10, lat, lng, radiusKm } = {}) {
+export async function unifiedTextSearch(
+  q,
+  { viewerId, limit = 10, lat, lng, radiusKm, localOnly = false } = {}
+) {
   const term = String(q || '').trim()
   if (term.length < 2) return { results: [], providers: [] }
 
@@ -192,7 +215,9 @@ export async function unifiedTextSearch(q, { viewerId, limit = 10, lat, lng, rad
           return []
         })
       : Promise.resolve([]),
-    searchExternalProviders(term, { limit, lat, lng, radiusKm }),
+    localOnly
+      ? Promise.resolve({ rows: [], providers: [], error: null })
+      : searchExternalProviders(term, { limit, lat, lng, radiusKm }),
   ])
 
   const externalRows = (external.rows || []).map(externalRowToSearchResult)

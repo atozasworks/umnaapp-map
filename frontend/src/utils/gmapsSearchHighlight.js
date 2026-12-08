@@ -1,6 +1,7 @@
 /**
  * Google Maps–style bold prefix match for place autocomplete rows.
  */
+import { formatAddressSubtitle } from './formatAddress.js'
 
 export function splitPlaceSuggestion(result) {
   const full = String(result?.displayName || result?.name || '').trim()
@@ -11,9 +12,12 @@ export function splitPlaceSuggestion(result) {
   const fromName = commaIdx >= 0 ? full.slice(commaIdx + 1).trim() : ''
 
   const addr = result?.address
+  // Same "Taluk, District, State" line as the main search bar; the older
+  // state-first line stays as the fallback for addresses it cannot parse.
   const addrLine =
     addr && typeof addr === 'object'
-      ? [addr.state, addr.county || addr.state_district, addr.country].filter(Boolean).join(', ')
+      ? formatAddressSubtitle(addr) ||
+        [addr.state, addr.county || addr.state_district, addr.country].filter(Boolean).join(', ')
       : ''
 
   const secondary = fromName || addrLine

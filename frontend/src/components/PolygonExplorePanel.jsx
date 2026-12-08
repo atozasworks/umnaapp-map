@@ -662,7 +662,7 @@ export default function PolygonExplorePanel({
               if (!pointInRing(r.lng, r.lat, closed)) continue
               const resolved = resolvePlaceCategory({
                 name: r.displayName || r.name,
-                category: r.address?.county,
+                category: r.category ?? r.address?.county,
               })
               if (resolved !== category) continue
               apiMarkers.push({

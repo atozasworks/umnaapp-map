@@ -28,7 +28,7 @@
 #   umna_SMTP_*, umna_FEEDBACK_*, umna_GOOGLE_*, umna_GROQ_*, umna_VAPID_*,
 #   umna_ROUTE_SERVICE_URL, umna_SEARCH_SIMPLE_URL, umna_OSRM_PUBLIC_URL,
 #   umna_NODE_ENV, umna_PLACES_*, umna_GOOGLE_API_HARD_STOP,
-#   umna_TILESERVER_URL, umna_MAPS_HOST, umna_ATOZAS_*, umna_DAILY_REMINDER_*, etc.
+#   umna_TILESERVER_URL, umna_MAPS_HOST, umna_CARTO_API_KEY (backend + VITE_CARTO_API_KEY), umna_ATOZAS_*, umna_DAILY_REMINDER_*, etc.
 # Backend .env keys are written WITHOUT the umna_ prefix (e.g. umna_PORT → PORT).
 # FRONTEND_BUILD_PATH / ADMIN_BUILD_PATH are derived from VPS_APP_DIR automatically.
 # See backend/env.example.txt for variable meanings.
@@ -392,6 +392,7 @@ jobs:
           umna_GOOGLE_CLIENT_ID: ${{ secrets.umna_GOOGLE_CLIENT_ID }}
           umna_TILESERVER_URL: ${{ secrets.umna_TILESERVER_URL }}
           umna_MAPS_HOST: ${{ secrets.umna_MAPS_HOST }}
+          umna_CARTO_API_KEY: ${{ secrets.umna_CARTO_API_KEY }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           CI: false
         run: |
@@ -405,6 +406,7 @@ jobs:
           export VITE_GOOGLE_CLIENT_ID="${umna_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}"
           export VITE_TILESERVER_URL="${umna_TILESERVER_URL:-}"
           export VITE_MAPS_HOST="${umna_MAPS_HOST:-}"
+          export VITE_CARTO_API_KEY="${umna_CARTO_API_KEY:-}"
           if [ -f package-lock.json ]; then
             npm ci --include=dev --legacy-peer-deps
           else
@@ -733,6 +735,8 @@ jobs:
           umna_DAILY_REMINDER_DRIP_SIZE: ${{ secrets.umna_DAILY_REMINDER_DRIP_SIZE }}
           umna_DAILY_REMINDER_DRIP_INTERVAL_MINUTES: ${{ secrets.umna_DAILY_REMINDER_DRIP_INTERVAL_MINUTES }}
           umna_DAILY_REMINDER_SEND_GAP_MS: ${{ secrets.umna_DAILY_REMINDER_SEND_GAP_MS }}
+          umna_CARTO_API_KEY: ${{ secrets.umna_CARTO_API_KEY }}
+          umna_MAPS_HOST: ${{ secrets.umna_MAPS_HOST }}
         run: |
           set -euo pipefail
           umask 077
@@ -848,6 +852,8 @@ jobs:
           write_kv DAILY_REMINDER_DRIP_SIZE "$umna_DAILY_REMINDER_DRIP_SIZE"
           write_kv DAILY_REMINDER_DRIP_INTERVAL_MINUTES "$umna_DAILY_REMINDER_DRIP_INTERVAL_MINUTES"
           write_kv DAILY_REMINDER_SEND_GAP_MS "$umna_DAILY_REMINDER_SEND_GAP_MS"
+          write_kv CARTO_API_KEY "$umna_CARTO_API_KEY"
+          write_kv MAPS_HOST "$umna_MAPS_HOST"
 
           # Readable on the runner so scp can upload it. Server install sets mode 600.
           chmod 644 "$OUT"

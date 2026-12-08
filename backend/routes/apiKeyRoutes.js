@@ -33,6 +33,7 @@ router.post('/', async (req, res) => {
     const key = await createApiKey(req.user.id, {
       name: req.body?.name,
       features: req.body?.features,
+      allowedOrigins: req.body?.allowedOrigins,
     })
     res.status(201).json({ key })
   } catch (error) {
@@ -45,6 +46,7 @@ router.patch('/:id', async (req, res) => {
     const key = await updateApiKey(req.user.id, req.params.id, {
       name: req.body?.name,
       features: req.body?.features,
+      allowedOrigins: req.body?.allowedOrigins,
     })
     res.json({ key })
   } catch (error) {

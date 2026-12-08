@@ -163,7 +163,11 @@ export function getMarkerAnchorEl(wrapper) {
   return wrapper.querySelector('.user-place-marker-anchor')
 }
 
-/** Apply label position around the geo anchor (MapLibre marker anchor = bottom). */
+/**
+ * Place the label on one side of the marker's icon. The wrapper is exactly the
+ * icon (MapLibre anchor = center, so the icon sits on the place's coordinate);
+ * the label is absolutely positioned around it and never moves the icon.
+ */
 export function applyLabelPlacement(wrapper, placement) {
   if (!wrapper) return
   const label = wrapper.querySelector('.user-place-marker-label')
@@ -171,36 +175,47 @@ export function applyLabelPlacement(wrapper, placement) {
   if (!label || !anchor) return
 
   wrapper.dataset.labelPlacement = placement
-  wrapper.style.display = 'flex'
-  wrapper.style.alignItems = 'center'
-  wrapper.style.justifyContent = 'flex-end'
-  wrapper.style.textAlign = 'center'
-  label.style.margin = '0'
-  anchor.style.margin = '0'
-  label.style.maxWidth = placement === 'top' || placement === 'bottom' ? '200px' : '140px'
-  label.style.whiteSpace = placement === 'top' || placement === 'bottom' ? 'normal' : 'nowrap'
-  label.style.overflow = placement === 'top' || placement === 'bottom' ? 'visible' : 'hidden'
-  label.style.textOverflow = placement === 'top' || placement === 'bottom' ? 'clip' : 'ellipsis'
+  const vertical = placement === 'top' || placement === 'bottom'
+  const s = label.style
+  s.position = 'absolute'
+  s.margin = '0'
+  s.top = ''
+  s.bottom = ''
+  s.left = ''
+  s.right = ''
+  // max-content: an absolutely positioned box would otherwise shrink to the
+  // icon's width and wrap every word onto its own line.
+  s.width = 'max-content'
+  s.maxWidth = vertical ? '200px' : '140px'
+  s.whiteSpace = vertical ? 'normal' : 'nowrap'
+  s.overflow = vertical ? 'visible' : 'hidden'
+  s.textOverflow = vertical ? 'clip' : 'ellipsis'
 
   switch (placement) {
     case 'bottom':
-      wrapper.style.flexDirection = 'column-reverse'
-      label.style.marginTop = '2px'
+      s.top = 'calc(100% + 2px)'
+      s.left = '50%'
+      s.transform = 'translateX(-50%)'
+      s.textAlign = 'center'
       break
     case 'right':
-      wrapper.style.flexDirection = 'row'
-      label.style.marginLeft = '4px'
-      label.style.textAlign = 'left'
+      s.left = 'calc(100% + 4px)'
+      s.top = '50%'
+      s.transform = 'translateY(-50%)'
+      s.textAlign = 'left'
       break
     case 'left':
-      wrapper.style.flexDirection = 'row-reverse'
-      label.style.marginRight = '4px'
-      label.style.textAlign = 'right'
+      s.right = 'calc(100% + 4px)'
+      s.top = '50%'
+      s.transform = 'translateY(-50%)'
+      s.textAlign = 'right'
       break
     case 'top':
     default:
-      wrapper.style.flexDirection = 'column'
-      label.style.marginBottom = '2px'
+      s.bottom = 'calc(100% + 2px)'
+      s.left = '50%'
+      s.transform = 'translateX(-50%)'
+      s.textAlign = 'center'
       break
   }
 }
@@ -213,17 +228,23 @@ export function setMarkerLabelMeasureMode(marker, measuring) {
   const anchor = getMarkerAnchorEl(el)
   if (!label) return
   if (measuring) {
+    // Measure hidden — but a label/icon already on screen stays visible, so a
+    // re-layout after every pan does not blink the places that keep their spot.
+    const shown = label.style.display === 'block' && label.style.visibility === 'visible'
     label.style.display = 'block'
-    label.style.visibility = 'hidden'
+    if (!shown) label.style.visibility = 'hidden'
     label.style.pointerEvents = 'none'
-    if (anchor) anchor.style.display = 'block'
+    if (anchor) {
+      if (anchor.style.display !== 'block') anchor.style.visibility = 'hidden'
+      anchor.style.display = 'block'
+    }
   } else {
     label.style.visibility = ''
     label.style.pointerEvents = ''
   }
 }
 
-/** Labels-only markers (Google Maps style): text on map, no pin dots. */
+/** Icon + name are shown (or hidden) together, Google Maps style. */
 export function applyMarkerLabelState(marker, { labelOn, placement = 'top' }) {
   const el = marker?.getElement?.()
   if (!el) return
@@ -235,15 +256,24 @@ export function applyMarkerLabelState(marker, { labelOn, placement = 'top' }) {
     label.style.display = 'block'
     label.style.visibility = 'visible'
     label.style.opacity = '1'
+    // The label sits outside the wrapper's box now, so it must take clicks
+    // itself; it follows the wrapper's own on/off (faded markers stay inert).
+    label.style.pointerEvents = 'inherit'
     el.style.pointerEvents = 'auto'
-    if (anchor) anchor.style.display = 'block'
+    if (anchor) {
+      anchor.style.display = 'block'
+      anchor.style.visibility = 'visible'
+    }
   } else if (label) {
     applyLabelPlacement(el, 'top')
     label.style.display = 'none'
     label.style.visibility = ''
     label.style.opacity = ''
     el.style.pointerEvents = 'none'
-    if (anchor) anchor.style.display = 'none'
+    if (anchor) {
+      anchor.style.display = 'none'
+      anchor.style.visibility = ''
+    }
   }
 }
 
@@ -333,6 +363,8 @@ export function layoutUserPlaceLabels(
     if (!chosen) continue
 
     keptRects.push(inflateScreenRect(chosen.labelRect, collisionPad))
+    // The icon is now drawn too — later labels and icons must not cover it.
+    keptRects.push(inflateScreenRect(chosen.anchorRect, 2))
     markGrid(occupiedGrid, gridKeysForRectWithCells(chosen.labelRect, collisionPad, cellW, cellH))
     winners.set(row.key, { placement: chosen.placement })
   }

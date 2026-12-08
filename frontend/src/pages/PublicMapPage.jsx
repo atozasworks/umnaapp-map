@@ -21,6 +21,7 @@ import {
   setMarkerLabelMeasureMode,
 } from '../utils/userPlaceLabelLayout'
 import { RASTER_TILE_PAINT, toRetinaTileUrl } from '../utils/mapRasterTiles'
+import { createPlaceCategoryIconElement, PLACE_POI_ICON_PX } from '../utils/placeCategoryIcons'
 
 const USER_PLACE_LABEL_ZOOM_START = 10
 const USER_PLACE_LABEL_ZOOM_FULL = 12.5
@@ -91,20 +92,19 @@ function getPlaceDisplayName(place) {
   )
 }
 
-/** DOM marker matching main app structure (label + anchor for collision layout). */
+/** DOM marker matching the main app: category icon (layout anchor) + name label. */
 function createPublicPlaceMarkerElement(place, mapZoom) {
   const render = resolvePlaceRendering(place, mapZoom)
   const baseName = getPlaceDisplayName(place)
   const isFestival = place?.category === 'Festival'
-  const displayName = isFestival ? `🎪 ${baseName}` : baseName
+  const displayName = baseName
 
   const wrapper = document.createElement('div')
   wrapper.className = 'user-place-marker'
   if (isFestival) wrapper.classList.add('user-place-marker--festival')
-  wrapper.style.display = 'flex'
-  wrapper.style.flexDirection = 'column'
-  wrapper.style.alignItems = 'center'
-  wrapper.style.justifyContent = 'flex-end'
+  wrapper.style.position = 'relative'
+  wrapper.style.width = `${PLACE_POI_ICON_PX}px`
+  wrapper.style.height = `${PLACE_POI_ICON_PX}px`
   wrapper.style.pointerEvents = 'none'
   wrapper.style.opacity = '0'
   wrapper.style.textAlign = 'center'
@@ -116,9 +116,7 @@ function createPublicPlaceMarkerElement(place, mapZoom) {
   label.textContent = displayName
   label.style.display = 'none'
 
-  const anchor = document.createElement('div')
-  anchor.className = 'user-place-marker-anchor'
-  anchor.setAttribute('aria-hidden', 'true')
+  const anchor = createPlaceCategoryIconElement(place?.category)
   anchor.style.display = 'none'
 
   wrapper.appendChild(label)
@@ -213,6 +211,22 @@ function clearEmbedRoute(map) {
   if (src) src.setData(emptyRouteData())
 }
 
+/**
+ * Origin of the website that framed this embed page ('' when opened directly).
+ * Sent to the API so keys restricted to certain websites are checked against
+ * the site the map is embedded in.
+ */
+function getEmbedParentOrigin() {
+  if (typeof window === 'undefined' || window.parent === window) return ''
+  const ancestors = window.location.ancestorOrigins
+  if (ancestors && ancestors.length) return ancestors[0] || ''
+  try {
+    return document.referrer ? new URL(document.referrer).origin : ''
+  } catch {
+    return ''
+  }
+}
+
 function isUuid(id) {
   return typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id)
 }
@@ -281,6 +295,8 @@ export default function PublicMapPage() {
     const url = `${apiBase}${path}${usp.toString() ? `?${usp}` : ''}`
     const headers = { Accept: 'application/json', 'X-Umna-Surface': 'embed' }
     if (key) headers['X-Api-Key'] = key
+    const parentOrigin = getEmbedParentOrigin()
+    if (parentOrigin) headers['X-Umna-Embed-Parent'] = parentOrigin
     const res = await fetch(url, { headers })
     if (!res.ok) {
       const err = new Error(`API ${res.status}`)
@@ -419,7 +435,7 @@ export default function PublicMapPage() {
           showSearchPopupRef.current?.(place, [lng, lat])
         }
       })
-      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
         .setLngLat([lng, lat])
         .addTo(map)
       const key = `p-${index}-${place.id ?? place.placeId ?? 'noid'}-${lng}-${lat}`
@@ -951,7 +967,7 @@ export default function PublicMapPage() {
     const socket = io(`${getApiOrigin()}/public-maps`, {
       transports: ['websocket', 'polling'],
       reconnection: true,
-      auth: { key: apiKey },
+      auth: { key: apiKey, parent: getEmbedParentOrigin() },
     })
     socketRef.current = socket
     const onUpsert = (msg) => msg?.place && upsertPlace(msg.place)

@@ -2,12 +2,13 @@
 import prisma from './database.js'
 import nodemailer from 'nodemailer'
 import bcrypt from 'bcryptjs'
+import crypto from 'crypto'
 
 export function generateOtp(length = 6) {
   const digits = '0123456789'
   let otp = ''
   for (let i = 0; i < length; i++) {
-    otp += digits[Math.floor(Math.random() * 10)]
+    otp += digits[crypto.randomInt(0, 10)]
   }
   return otp
 }
@@ -327,7 +328,6 @@ export async function sendEmailOtp(email, otp) {
   console.log('   To:', email)
   console.log('   From:', smtpConfig.email)
   console.log('   Server:', smtpConfig.server, 'Port:', smtpConfig.port)
-  console.log('   OTP:', otp)
   
   const mailOptions = {
     from: `"UMNAAPP" <${smtpConfig.email}>`,

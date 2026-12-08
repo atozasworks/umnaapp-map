@@ -1,7 +1,7 @@
 import { optionalAuth } from './auth.js'
 import { consumeRateLimit } from './rateLimit.js'
 import { findActiveApiKey, noteApiKeyUse } from '../services/apiKeyService.js'
-import { hasScope, keyAllowsFeature } from '../utils/apiKeyCrypto.js'
+import { hasScope, keyAllowsFeature, originMatches } from '../utils/apiKeyCrypto.js'
 
 const EMBED_HEADER = 'x-umna-surface'
 
@@ -16,46 +16,77 @@ export function extractPresentedKey(req) {
   return ''
 }
 
-function originAllowed(row, req) {
-  const list = Array.isArray(row?.allowedOrigins) ? row.allowedOrigins.filter(Boolean) : []
-  if (!list.length) return true
-  const headerOrigin = req.get('origin') || ''
-  let requestOrigin = headerOrigin
-  if (!requestOrigin) {
-    try {
-      requestOrigin = new URL(req.get('referer') || '').origin
-    } catch {
-      requestOrigin = ''
-    }
+const EMBED_PARENT_HEADER = 'x-umna-embed-parent'
+const EMBED_PATHS = ['/embedded-map', '/map']
+
+function hostOf(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+  try {
+    return new URL(raw.includes('://') ? raw : `https://${raw}`).hostname.toLowerCase()
+  } catch {
+    return ''
   }
-  return list.some((allowed) => {
-    try {
-      return new URL(allowed).origin === requestOrigin
-    } catch {
-      return String(allowed).replace(/\/+$/, '') === requestOrigin
-    }
-  })
 }
 
-/** True only for fetches made by our own embedded map page. */
+/** Hosts that serve our own map pages (this server, the app and the maps host). */
+function trustedEmbedHosts(req) {
+  const hosts = new Set()
+  const add = (value) => {
+    const host = hostOf(value)
+    if (host) hosts.add(host)
+  }
+  add(req.hostname)
+  add(process.env.MAPS_HOST)
+  add(process.env.VITE_MAPS_HOST)
+  add(process.env.FRONTEND_URL)
+  for (const origin of String(process.env.CORS_ORIGINS || '').split(',')) add(origin)
+  return hosts
+}
+
+function requestOrigin(req) {
+  const headerOrigin = req.get('origin') || ''
+  if (headerOrigin) return headerOrigin
+  try {
+    return new URL(req.get('referer') || '').origin
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * True only for fetches made by our own embedded map page: the custom header
+ * must be present AND the Referer must be one of our own hosts. A browser on a
+ * third-party site cannot forge the Referer, so a Map-only key can no longer be
+ * used from other websites to call the Places API.
+ */
 export function isEmbedSurface(req) {
   if (String(req.get(EMBED_HEADER) || '').toLowerCase() !== 'embed') return false
-  const referer = String(req.get('referer') || '')
+  let url
   try {
-    const url = new URL(referer)
-    const path = url.pathname || ''
-    const host = (url.hostname || '').toLowerCase()
-    const mapsHost = (process.env.MAPS_HOST || process.env.VITE_MAPS_HOST || '').toLowerCase()
-    if (host.startsWith('maps.') || (mapsHost && host === mapsHost)) return true
-    return (
-      path === '/embedded-map' ||
-      path.startsWith('/embedded-map/') ||
-      path === '/map' ||
-      path.startsWith('/map/')
-    )
+    url = new URL(String(req.get('referer') || ''))
   } catch {
     return false
   }
+  const host = url.hostname.toLowerCase()
+  if (!trustedEmbedHosts(req).has(host)) return false
+  const mapsHost = hostOf(process.env.MAPS_HOST || process.env.VITE_MAPS_HOST)
+  if (mapsHost && host === mapsHost) return true
+  const path = url.pathname || ''
+  return EMBED_PATHS.some((base) => path === base || path.startsWith(`${base}/`))
+}
+
+/**
+ * Website restrictions. Direct calls are checked against Origin/Referer.
+ * Calls from our embedded map are checked against the page that framed it
+ * (sent by the embed page), so a restricted key only works inside the
+ * owner's own websites.
+ */
+function originAllowed(row, req, embed) {
+  const list = Array.isArray(row?.allowedOrigins) ? row.allowedOrigins.filter(Boolean) : []
+  if (!list.length) return true
+  if (embed) return originMatches(list, req.get(EMBED_PARENT_HEADER) || '')
+  return originMatches(list, requestOrigin(req))
 }
 
 function sendLimit(res, result, message) {
@@ -102,14 +133,15 @@ export function requirePublicApiKey(feature, { allowMapEmbed = false } = {}) {
         })
       }
 
-      if (!isEmbedSurface(req) && !originAllowed(row, req)) {
+      const embed = isEmbedSurface(req)
+      if (!originAllowed(row, req, embed)) {
         return res.status(403).json({
           error: 'This API key is not allowed from this origin',
           code: 'API_KEY_ORIGIN_FORBIDDEN',
         })
       }
 
-      const decision = keyAllowsFeature(row, feature, allowMapEmbed && isEmbedSurface(req))
+      const decision = keyAllowsFeature(row, feature, allowMapEmbed && embed)
       if (!decision.ok) {
         return res.status(403).json({
           error: 'This API key is not allowed to use this feature',

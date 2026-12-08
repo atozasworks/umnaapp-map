@@ -98,7 +98,7 @@ const NOMINATIM_URL = process.env.NOMINATIM_URL || ''
 const TILESERVER_URL = process.env.TILESERVER_URL || 'https://umnaapp.in'
 /** CORS-safe fallback when umnaapp tile host is down or returns HTML errors. */
 const CARTO_TILE_FALLBACK = 'https://a.basemaps.cartocdn.com/rastertiles/voyager'
-const CARTO_API_KEY = (process.env.CARTO_API_KEY || 'cb1_2ibu_1_f81be7b5227dc1beb016c42f').trim()
+const CARTO_API_KEY = (process.env.CARTO_API_KEY || '').trim()
 
 const isValidRasterBuffer = (buf) => {
   if (!Buffer.isBuffer(buf) || buf.length < 8) return false
@@ -600,17 +600,25 @@ router.get(
     const lng = params.lng != null ? parseFloat(params.lng) : null
     const radiusKm = params.radiusKm != null ? parseFloat(params.radiusKm) : null
 
-    const { results, providers, counts, upstreamError } = await unifiedTextSearch(q, {
-      viewerId,
-      limit: 15,
-      lat: Number.isFinite(lat) ? lat : undefined,
-      lng: Number.isFinite(lng) ? lng : undefined,
-      radiusKm: Number.isFinite(radiusKm) ? radiusKm : undefined,
-    })
+    let searchResult
+    try {
+      searchResult = await unifiedTextSearch(q, {
+        viewerId,
+        limit: 15,
+        lat: Number.isFinite(lat) ? lat : undefined,
+        lng: Number.isFinite(lng) ? lng : undefined,
+        radiusKm: Number.isFinite(radiusKm) ? radiusKm : undefined,
+      })
+    } catch (error) {
+      console.error('[search-simple] failed:', error?.message || error)
+      return res.status(500).json({ error: 'Search failed' })
+    }
+    // Short queries (< 2 chars) return early without counts/upstreamError.
+    const { results = [], providers = [], counts = {}, upstreamError } = searchResult || {}
 
     console.log(
-      `[search-simple] q="${q}" → local: ${counts.db}, osm-db: ${counts.osm}, ` +
-        `http: ${counts.external}, merged: ${counts.merged}` +
+      `[search-simple] q="${q}" → local: ${counts.db ?? 0}, osm-db: ${counts.osm ?? 0}, ` +
+        `http: ${counts.external ?? 0}, merged: ${counts.merged ?? results.length}` +
         (providers.length ? ` | providers: ${providers.join('+')}` : '') +
         (upstreamError ? ` | upstream error: ${upstreamError.provider}: ${upstreamError.reason}` : '')
     )
@@ -632,6 +640,34 @@ router.get(
       ...(providers.length ? { provider: providers.join('+'), providers } : {}),
       ...(upstreamError ? { upstreamUnavailable: true } : {}),
     })
+  }
+)
+
+/**
+ * @route GET /api/map/search-suggest
+ * @desc Instant type-ahead: local DB + OSM DB only (no HTTP geocoders), so it
+ *       answers in milliseconds. The client shows these first and replaces
+ *       them with /search-simple once the geocoders reply.
+ * @access Private
+ */
+router.get(
+  '/search-suggest',
+  authenticateToken,
+  rateLimitMiddleware('search-suggest', 120, 60),
+  async (req, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 200) : ''
+    if (q.length < 2) return res.json({ query: q, results: [], count: 0 })
+    try {
+      const { results = [] } = await unifiedTextSearch(q, {
+        viewerId: req.user.id,
+        limit: 8,
+        localOnly: true,
+      })
+      res.json({ query: q, results, count: results.length })
+    } catch (error) {
+      console.error('[search-suggest] failed:', error?.message || error)
+      res.status(500).json({ error: 'Search failed' })
+    }
   }
 )
 
@@ -1005,12 +1041,12 @@ router.get(
       const normalized = places.map((p) =>
         attachApprovalMeta({
           ...p,
+          userEmail: undefined,
           name: p.placeNameEn ?? p.name,
           place_name_en: p.placeNameEn ?? p.name,
           place_name_local: p.placeNameLocal,
           map_rendering_config: p.mapRenderingConfig,
           user_name: p.userName,
-          user_email: p.userEmail,
           festival_start_date: p.festivalStartDate ?? null,
           festival_end_date: p.festivalEndDate ?? null,
           festival_recurrence: p.festivalRecurrence ?? null,
@@ -1281,11 +1317,11 @@ router.post(
       const normalized = categoryMatched.map((p) =>
         attachApprovalMeta({
           ...p,
+          userEmail: undefined,
           name: p.placeNameEn ?? p.name,
           place_name_en: p.placeNameEn ?? p.name,
           place_name_local: p.placeNameLocal,
           user_name: p.userName,
-          user_email: p.userEmail,
         })
       )
 

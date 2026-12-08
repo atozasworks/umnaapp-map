@@ -1689,8 +1689,9 @@ const HomePage = () => {
 
   // Place deep links (shared links, My Contributions, public profiles):
   //   /?place=<id>[&lat=&lng=]          → open that place's details
-  //   /?lat=<lat>&lng=<lng>[&z=<zoom>]  → go to the spot; open the place that sits there,
-  //                                       otherwise drop a pin on it
+  //   /?lat=<lat>&lng=<lng>[&z=<zoom>][&name=<label>]
+  //                                     → go to the spot; open the place that sits there,
+  //                                       otherwise drop a pin on it (labelled `name` if given)
   // Runs once the map is ready, and once per distinct link.
   const deepLinkHandledRef = useRef(null)
   /** Much tighter than a map tap: a shared coordinate must not open a neighbouring shop. */
@@ -1739,14 +1740,20 @@ const HomePage = () => {
         openPlaceDetail(here, { fly: true })
         return
       }
-      let name = `${lat.toFixed(6)}, ${lng.toFixed(6)}`
+      // A saved favourite carries its own name — keep it rather than the street address.
+      const givenName = (params.get('name') || '').trim().slice(0, 200)
+      let name = givenName || `${lat.toFixed(6)}, ${lng.toFixed(6)}`
+      let displayName = name
       try {
         const { data } = await api.get('/map/reverse', { params: { lat, lng } })
-        if (data?.displayName) name = data.displayName
+        if (data?.displayName) {
+          displayName = data.displayName
+          if (!givenName) name = data.displayName
+        }
       } catch {
         /* keep the coordinates as the label */
       }
-      mapRef.current?.showSearchedLocation?.({ lat, lng, name, displayName: name }, { zoom })
+      mapRef.current?.showSearchedLocation?.({ lat, lng, name, displayName }, { zoom })
     }
 
     if (placeId) {
