@@ -4,6 +4,7 @@ import { LanguageProvider } from 'atozas-traslate'
 import { AuthProvider as AtozasAuthProvider } from './lib/atozas-auth-kit'
 import { AuthProvider } from './contexts/AuthContext'
 import { SocketProvider } from './contexts/SocketContext'
+import { PlanProvider } from './contexts/PlanContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import LiveLocationTokenRedirect from './components/LiveLocationTokenRedirect'
 import PwaShell from './components/PwaShell'
@@ -84,6 +85,7 @@ export default function MainApp() {
         <LanguageProvider>
           <LanguageDocSync>
             <AuthProvider>
+              <PlanProvider>
               <SocketProvider>
                 <Suspense fallback={<RouteFallback />}>
                   <Routes>
@@ -97,6 +99,7 @@ export default function MainApp() {
                     />
                     <Route path="/welcome" element={<LandingPage />} />
                     <Route path="/pricing" element={<PricingPage />} />
+                    <Route path="/plans" element={<PricingPage />} />
                     <Route
                       path="/login"
                       element={
@@ -183,6 +186,7 @@ export default function MainApp() {
                   </Routes>
                 </Suspense>
               </SocketProvider>
+              </PlanProvider>
             </AuthProvider>
           </LanguageDocSync>
         </LanguageProvider>

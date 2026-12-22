@@ -16,6 +16,7 @@ import {
   sumOfflineStorageBytes,
   getStorageEstimate,
 } from '../utils/offlineMaps'
+import { usePlan, showPlanLimit, PLANS_URL } from '../hooks/usePlan'
 
 const QUALITY_IDS = ['low', 'medium', 'high']
 
@@ -54,6 +55,9 @@ export default function OfflineMapsSheet({ isOpen, onClose, mapRef, onRegionsCha
   const [editingId, setEditingId] = useState(null)
   const [editName, setEditName] = useState('')
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  // ATOZAS plan: offline areas are kept only in this browser, so this one limit is checked here.
+  const plan = usePlan()
+  const offlineLimit = plan.enforce ? plan.limit('offline_maps') : null
 
   const refreshList = useCallback(async () => {
     try {
@@ -145,6 +149,18 @@ export default function OfflineMapsSheet({ isOpen, onClose, mapRef, onRegionsCha
     setError(null)
     if (!isOnline) {
       setError(tNeedOnline)
+      return
+    }
+    if (plan.locked('offline_maps')) {
+      showPlanLimit(plan, 'offline_maps', 'Offline maps need a higher plan.')
+      return
+    }
+    if (typeof offlineLimit === 'number' && regions.length >= offlineLimit) {
+      showPlanLimit(
+        plan,
+        'offline_maps',
+        `Your ${plan.tierLabel} plan keeps ${offlineLimit} offline map ${offlineLimit === 1 ? 'area' : 'areas'}. Delete one, or see the plans for more.`
+      )
       return
     }
     setBusy(true)
@@ -312,6 +328,14 @@ export default function OfflineMapsSheet({ isOpen, onClose, mapRef, onRegionsCha
             </button>
             {!isOnline && (
               <p className="text-[11px] text-slate-500 mt-2 text-center">{tNeedOnline}</p>
+            )}
+            {typeof offlineLimit === 'number' && (
+              <p className="text-[11px] text-slate-500 mt-2 text-center">
+                {Math.min(regions.length, offlineLimit)} of {offlineLimit} offline areas used ·{' '}
+                <a href={PLANS_URL} className="font-semibold text-sky-700 hover:underline">
+                  {plan.tierLabel} plan
+                </a>
+              </p>
             )}
           </div>
 

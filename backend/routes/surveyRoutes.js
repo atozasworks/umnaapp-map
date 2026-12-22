@@ -9,6 +9,7 @@ import { body, validationResult } from 'express-validator'
 import { authenticateToken } from '../middleware/auth.js'
 import { rateLimitMiddleware } from '../middleware/rateLimit.js'
 import { readSignboard, signboardAiEnabled, SURVEY_CATEGORIES } from '../services/signboardReaderService.js'
+import { plans as atozasPlans, refundFeature, requestIsValid } from '../atozas/plans.js'
 
 const router = express.Router()
 
@@ -39,13 +40,16 @@ router.post(
       .matches(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/)
       .withMessage('imageDataUrl must be a base64 JPEG, PNG or WebP data URL'),
   ],
+  atozasPlans.requireFeature('ai_signboard_reader', { when: requestIsValid }), // ATOZAS plan: 1 photo
   async (req, res) => {
     const errors = validationResult(req)
     if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() })
     try {
       const result = await readSignboard(req.body.imageDataUrl)
+      if (result?.aiEnabled === false) refundFeature(req) // AI did not read it: not counted
       res.json(result)
     } catch (error) {
+      refundFeature(req)
       console.error('survey read-signboard error:', error)
       res.json({ aiEnabled: false, reason: 'unavailable' })
     }
