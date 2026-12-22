@@ -1,5 +1,7 @@
 import express from 'express'
 import { authenticateToken } from '../middleware/auth.js'
+import prisma from '../config/database.js'
+import { plans as atozasPlans } from '../atozas/plans.js'
 import {
   createApiKey,
   deleteApiKey,
@@ -28,7 +30,12 @@ router.get('/', async (req, res) => {
   }
 })
 
-router.post('/', async (req, res) => {
+// ATOZAS plan: how many API keys the plan keeps (existing keys are never touched)
+const apiKeysGate = atozasPlans.requireFeature('api_keys', {
+  total: (req) => prisma.apiKey.count({ where: { userId: req.user.id } }),
+})
+
+router.post('/', apiKeysGate, async (req, res) => {
   try {
     const key = await createApiKey(req.user.id, {
       name: req.body?.name,

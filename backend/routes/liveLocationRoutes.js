@@ -14,6 +14,7 @@ import {
   serializeLiveLocationShare,
   stopLiveLocationShare,
 } from '../services/liveLocationService.js'
+import { plans as atozasPlans, requestIsValid } from '../atozas/plans.js'
 
 const router = express.Router()
 
@@ -55,6 +56,11 @@ router.post(
       (value) => Number.isInteger(value) && LIVE_LOCATION_DURATIONS.includes(value)
     ),
   ],
+  // ATOZAS plan: sharing for more than 1 hour (8 or 24 hours) needs a plan that has it.
+  atozasPlans.requireFeature('live_location_long', {
+    count: 0,
+    when: (req) => requestIsValid(req) && Number(req.body?.durationMinutes) > 60,
+  }),
   handle(async (req, res) => {
     if (!validate(req, res)) return
     const { share, token } = await createLiveLocationShare(req.user.id, req.body.durationMinutes)

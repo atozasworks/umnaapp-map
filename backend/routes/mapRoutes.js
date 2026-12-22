@@ -58,6 +58,13 @@ import {
 } from '../services/unifiedPlaceQuery.js'
 import { isPersistedSource } from '../utils/placeSource.js'
 import { findPublicUtilitiesNearby } from '../services/publicUtilityService.js'
+import {
+  plans as atozasPlans,
+  routeStopsGate,
+  featureRefusal,
+  refundFeature,
+  requestIsValid,
+} from '../atozas/plans.js'
 import { buildNormalizedAddressFields } from '../utils/osmAddress.js'
 import {
   GRID_EXTRACT_MAX_PLACES,
@@ -263,6 +270,7 @@ router.get(
   '/route',
   authenticateToken,
   rateLimitMiddleware('route', 120, 60), // 120/min — each directions calc fans out to ~6 calls (route + per-mode ETAs)
+  routeStopsGate, // ATOZAS plan: extra stops on one route (a route without stops is never checked)
   [
     query('start').isString().withMessage('Start coordinates required (lat,lng)'),
     query('end').isString().withMessage('End coordinates required (lat,lng)'),
@@ -1188,6 +1196,7 @@ router.post(
   '/places/in-polygon',
   authenticateToken,
   rateLimitMiddleware('places:in-polygon', 30, 60),
+  atozasPlans.requireFeature('area_explore', { count: 0 }), // ATOZAS plan: is area explore in the plan?
   [
     body('polygon').isObject().withMessage('polygon GeoJSON object required'),
     body('polygon.type').equals('Polygon').withMessage('polygon.type must be Polygon'),
@@ -2496,6 +2505,12 @@ router.post(
         return res.status(200).json({ favorite: existing, alreadyExists: true })
       }
 
+      // ATOZAS plan: how many saved places the plan keeps (asked only when a new one is added).
+      const refused = await featureRefusal(req, 'saved_places', {
+        count: () => prisma.favorite.count({ where: { userId } }),
+      })
+      if (refused) return res.status(402).json(refused)
+
       const favorite = await prisma.favorite.create({
         data: {
           userId,
@@ -2624,6 +2639,7 @@ router.post(
     body('lat').optional().isFloat({ min: -90, max: 90 }),
     body('lng').optional().isFloat({ min: -180, max: 180 }),
   ],
+  atozasPlans.requireFeature('ai_place_finder', { when: requestIsValid }), // ATOZAS plan: 1 question
   async (req, res) => {
     try {
       const errors = validationResult(req)
@@ -2642,8 +2658,10 @@ router.post(
         viewerId: req.user.id,
       })
 
+      if (result?.aiEnabled === false) refundFeature(req) // answered without AI: not counted
       res.json(result)
     } catch (error) {
+      refundFeature(req)
       console.error('PlaceFinder error:', error)
       res.status(500).json({ error: 'PlaceFinder failed', message: error.message })
     }
@@ -2671,6 +2689,8 @@ router.post(
     body('context.lat').optional().isFloat({ min: -90, max: 90 }),
     body('context.lng').optional().isFloat({ min: -180, max: 180 }),
   ],
+  // ATOZAS plan: 1 message for a signed-in person (visitors keep the limits above).
+  atozasPlans.requireFeature('ai_assistant', { when: requestIsValid }),
   async (req, res) => {
     try {
       const errors = validationResult(req)
@@ -2679,8 +2699,10 @@ router.post(
       }
 
       const result = await runMapAssistant(req.body.messages, { context: req.body.context || null })
+      if (result?.aiEnabled === false) refundFeature(req) // answered from the built-in FAQ: not counted
       res.json(result)
     } catch (error) {
+      refundFeature(req)
       console.error('Map Assistant error:', error)
       res.status(500).json({ error: 'Assistant failed', message: error.message })
     }

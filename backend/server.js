@@ -30,6 +30,8 @@ import userRoutes from './routes/userRoutes.js'
 import feedbackRoutes from './routes/feedbackRoutes.js'
 import liveLocationRoutes from './routes/liveLocationRoutes.js'
 import reminderRoutes from './routes/reminderRoutes.js'
+import { plans as atozasPlans } from './atozas/plans.js'
+import { optionalAuth } from './middleware/auth.js'
 import {
   pauseOwnerLiveSharesOnDisconnect,
   registerLiveLocationSockets,
@@ -173,6 +175,8 @@ app.use('/api/api-keys', rateLimitMiddleware('api-keys', 60, 60), apiKeyRoutes)
 app.use('/api/feedback', feedbackRoutes)
 app.use('/api/live-location', liveLocationRoutes) // Timed live-location sharing
 app.use('/api/reminders', reminderRoutes) // Daily reminder email unsubscribe/resubscribe (public, token-signed)
+// ATOZAS plans: GET /api/billing/me → the plan and feature limits of the signed-in person (visitors get Free)
+app.use('/api/billing', atozasPlans.router(optionalAuth))
 
 // Health check
 app.get('/api/health', (req, res) => {

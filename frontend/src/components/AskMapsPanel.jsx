@@ -12,6 +12,8 @@ import {
   supplementFromMapPlaces,
 } from '../utils/placeDisplay'
 import TranslatedLabel from './TranslatedLabel'
+import { usePlan, PLANS_URL } from '../hooks/usePlan'
+import { PlanBadge } from '../lib/atozasPlansReact'
 
 const EXAMPLE_QUERIES = [
   'Best hotels near me',
@@ -51,6 +53,8 @@ const AskMapsPanel = ({
   const [places, setPlaces] = useState([])
   const [aiEnabled, setAiEnabled] = useState(true)
   const inputRef = useRef(null)
+  // ATOZAS plan: questions left today (the server counts and decides).
+  const plan = usePlan()
 
   useEffect(() => {
     inputRef.current?.focus()
@@ -117,6 +121,7 @@ const AskMapsPanel = ({
       )
     } finally {
       setLoading(false)
+      plan.refresh()
     }
   }
 
@@ -140,6 +145,9 @@ const AskMapsPanel = ({
               <span className="text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-full border border-amber-100">
                 Offline mode
               </span>
+            )}
+            {plan.left('ai_place_finder') !== null && (
+              <PlanBadge plan={plan} feature="ai_place_finder" plansUrl={PLANS_URL} />
             )}
           </div>
           <p className="text-xs text-slate-500 mt-1 leading-snug pr-2">{tSubtitle}</p>
