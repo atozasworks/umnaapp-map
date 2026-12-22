@@ -81,8 +81,9 @@
     var v = el && el.getAttribute ? el.getAttribute(name) : null;
     return v === null ? undefined : v;
   }
+  // The address of atozasindia.in. An app may hand over its SSO address (…/sso): billing is beside it.
   function trimSlash(s) {
-    return String(s || '').replace(/\/+$/, '');
+    return String(s || '').replace(/\/+$/, '').replace(/\/sso$/i, '');
   }
   function cleanId(s) {
     return String(s || '').toLowerCase().replace(/[^a-z0-9_]/g, '');

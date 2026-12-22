@@ -29,7 +29,7 @@
  * Environment (all optional except the two secrets):
  *   ATOZAS_CLIENT_ID, ATOZAS_CLIENT_SECRET   the app's ATOZAS SSO client: the same pair it logs in with
  *   ATOZAS_APP_ID            billing app_id when it differs from the client id
- *   ATOZAS_ISSUER            default https://atozasindia.in
+ *   ATOZAS_ISSUER            default https://atozasindia.in (https://atozasindia.in/sso is read the same)
  *   ATOZAS_BILLING_ENFORCE   auto (default) | off
  *                            auto: refuse only when ATOZAS says the app's paid plans can be bought.
  *                            off:  never refuse (a switch to turn the locks off without a deploy).
@@ -90,7 +90,8 @@ function readFeatures(source) {
 
 function createAtozasPlans(options = {}) {
   const env = process.env;
-  const issuer = String(options.issuer || env.ATOZAS_ISSUER || DEFAULT_ISSUER).trim().replace(/\/+$/, '');
+  // Some apps keep the SSO address (https://atozasindia.in/sso) in ATOZAS_ISSUER: billing is beside it, not under it.
+  const issuer = String(options.issuer || env.ATOZAS_ISSUER || DEFAULT_ISSUER).trim().replace(/\/+$/, '').replace(/\/sso$/i, '');
   const clientId = String(options.clientId || env.ATOZAS_CLIENT_ID || '').trim();
   const clientSecret = String(options.clientSecret || env.ATOZAS_CLIENT_SECRET || '');
   const appId = String(options.appId || env.ATOZAS_APP_ID || clientId || '').trim().toLowerCase();

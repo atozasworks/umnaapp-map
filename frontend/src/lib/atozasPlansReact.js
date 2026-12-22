@@ -51,7 +51,7 @@ export function loadAtozasPlans({ issuer = DEFAULT_ISSUER, localCopy = '/atozas-
     s.onerror = () => reject(new Error(`could not load ${src}`));
     document.head.appendChild(s);
   });
-  scriptPromise = add(`${String(issuer).replace(/\/+$/, '')}/billing/client/atozas-plans.js`)
+  scriptPromise = add(`${String(issuer).replace(/\/+$/, '').replace(/\/sso$/i, '')}/billing/client/atozas-plans.js`)
     .catch(() => add(localCopy))
     .catch((err) => {
       scriptPromise = null;
@@ -157,7 +157,7 @@ export function AtozasPlansList(props) {
   const { app, tier, planCode, theme, accent, heading, interval, returnUrl, compare, bundles, issuer, localCopy, className, style } = props;
   const ref = useRef(null);
   const [failed, setFailed] = useState(false);
-  const base = String(issuer || DEFAULT_ISSUER).replace(/\/+$/, '');
+  const base = String(issuer || DEFAULT_ISSUER).replace(/\/+$/, '').replace(/\/sso$/i, '');
 
   useEffect(() => {
     let alive = true;
