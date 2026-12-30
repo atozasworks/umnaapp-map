@@ -80,7 +80,7 @@ export default function MainApp() {
   return (
     <PwaShell>
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
-      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <Router>
         <LanguageProvider>
           <LanguageDocSync>
             <AuthProvider>
