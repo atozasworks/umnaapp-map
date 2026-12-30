@@ -172,7 +172,8 @@ This project is licensed under the MIT License. See `LICENSE` for details.
 
 ## License
 
-This project is open-source and available under the MIT License.
+This project is open-source and available under the MIT License. The license covers the source code; the hosted service at
+umnaapp.com has a Free plan and paid plans. Map data is © OpenStreetMap contributors, under the Open Database License (ODbL).
 
 ## Contributing
 

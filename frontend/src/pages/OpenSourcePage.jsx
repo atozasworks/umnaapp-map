@@ -114,7 +114,8 @@ const OpenSourcePage = () => {
                 </h1>
 
                 <p className="text-slate-400 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 mb-6 sm:mb-8">
-                  UMNAAPP (Universal Map &amp; Navigation Advisory App) is free and open source.
+                  The source code of UMNAAPP (Universal Map &amp; Navigation Advisory App) is open source under the
+                  MIT License, free to run yourself. The site we host has a Free plan and paid plans.
                   Clone from GitHub, configure your environment, and run the full stack locally —
                   React frontend, Node.js backend, PostgreSQL, and real-time map sync.
                 </p>
@@ -322,6 +323,20 @@ const OpenSourcePage = () => {
                 GitHub
               </a>
             </div>
+          </div>
+          <div className="mt-6 pt-6 border-t border-slate-200 text-center text-xs text-slate-500 space-y-2">
+            <p>&copy; {new Date().getFullYear()} UMNAAPP is owned and operated by AtoZ Automation Solutions Pvt. Ltd. · GSTIN 07AATCA2287M1ZZ</p>
+            <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+              <a href="https://atozasindia.in/legal/terms.html" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">Terms</a>
+              <a href="https://atozasindia.in/legal/privacy-policy.html" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">Privacy</a>
+              <a href="https://atozasindia.in/legal/refund-policy.html" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">Refund &amp; Cancellation</a>
+              <a href="https://atozasindia.in/legal/terms.html#grievance" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">Grievance Officer</a>
+              <a href="https://atozasindia.in/legal/contact.html" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">Contact</a>
+            </p>
+            <p>
+              Map data ©{' '}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">OpenStreetMap contributors</a>
+            </p>
           </div>
         </div>
       </footer>
