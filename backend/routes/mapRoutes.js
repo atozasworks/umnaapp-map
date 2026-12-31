@@ -93,7 +93,7 @@ function attachApprovalMeta(p) {
   return enrichPlaceApprovalMeta(p)
 }
 
-// Self-hosted umnaapp.in OSRM — primary routing source.
+// Self-hosted umnaapp.in OSRM — primary routing source.nnm
 const ROUTE_SERVICE_URL = (process.env.ROUTE_SERVICE_URL || 'https://umnaapp.in/osrm').trim().replace(/\/+$/, '')
 const OSRM_URL = (process.env.OSRM_URL || '').trim().replace(/\/+$/, '')
 // Public OpenStreetMap routing engine (OSRM) — secondary fallback.
