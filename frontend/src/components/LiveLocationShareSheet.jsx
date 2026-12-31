@@ -6,6 +6,7 @@ import {
   getRemainingSeconds,
 } from '../utils/liveLocationShare'
 import { startLiveLocationShare } from '../hooks/useLiveLocationShare'
+import { usePlan, PLANS_URL } from '../hooks/usePlan'
 
 const LiveLocationShareSheet = ({
   isOpen,
@@ -21,6 +22,9 @@ const LiveLocationShareSheet = ({
   const [starting, setStarting] = useState(false)
   const [stopping, setStopping] = useState(false)
   const [copied, setCopied] = useState(false)
+  // ATOZAS plan: 8 and 24 hour sharing needs a plan that has it (the server decides).
+  const plan = usePlan()
+  const longLocked = plan.locked('live_location_long')
 
   if (!isOpen) return null
 
@@ -32,7 +36,10 @@ const LiveLocationShareSheet = ({
       const data = await startLiveLocationShare(durationMinutes)
       onStarted?.(data)
     } catch (err) {
-      onError?.(err.response?.data?.error || err.message || 'Could not start live sharing')
+      // A plan refusal (HTTP 402) has already opened the upgrade dialog.
+      if (err.response?.data?.code !== 'ATOZAS_PLAN') {
+        onError?.(err.response?.data?.error || err.message || 'Could not start live sharing')
+      }
     } finally {
       setStarting(false)
     }
@@ -153,10 +160,19 @@ const LiveLocationShareSheet = ({
                       : 'border-slate-200 text-slate-700 hover:bg-slate-50'
                   }`}
                 >
+                  {longLocked && item.minutes > 60 ? '\uD83D\uDD12 ' : ''}
                   {item.label}
                 </button>
               ))}
             </div>
+            {longLocked && durationMinutes > 60 && (
+              <p className="text-xs text-amber-700">
+                Sharing for 8 or 24 hours is part of the {plan.minTierLabel('live_location_long') || 'Plus'} plan.{' '}
+                <a href={PLANS_URL} className="font-semibold underline">
+                  See plans
+                </a>
+              </p>
+            )}
             <button
               type="button"
               onClick={handleStart}
