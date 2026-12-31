@@ -24,11 +24,13 @@
 #   VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_APP_DIR
 #   umna_DATABASE_URL, umna_JWT_SECRET, umna_ADMIN_SECRET, umna_PORT, umna_FRONTEND_URL
 #   umna_API_URL (frontend/admin Vite build → VITE_API_URL)
+#   umna_REDIS_URL (required when NODE_ENV=production — the backend refuses to start without it)
 # Optional (set when needed): VPS_PORT, umna_JWT_EXPIRES_IN, umna_ADMIN_URL,
 #   umna_SMTP_*, umna_FEEDBACK_*, umna_GOOGLE_*, umna_GROQ_*, umna_VAPID_*,
 #   umna_ROUTE_SERVICE_URL, umna_SEARCH_SIMPLE_URL, umna_OSRM_PUBLIC_URL,
 #   umna_NODE_ENV, umna_PLACES_*, umna_GOOGLE_API_HARD_STOP,
-#   umna_TILESERVER_URL, umna_MAPS_HOST, umna_ATOZAS_*, umna_DAILY_REMINDER_*, etc.
+#   umna_TILESERVER_URL, umna_MAPS_HOST, umna_ATOZAS_*, umna_DAILY_REMINDER_*,
+#   umna_CARTO_API_KEY, etc.
 # Backend .env keys are written WITHOUT the umna_ prefix (e.g. umna_PORT → PORT).
 # FRONTEND_BUILD_PATH / ADMIN_BUILD_PATH are derived from VPS_APP_DIR automatically.
 # See backend/env.example.txt for variable meanings.
@@ -413,39 +415,59 @@ jobs:
           npm run build --workspace=umnaapp-frontend
 
       - name: Validate SSH key
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
         run: |
           set -euo pipefail
+          if [ -z "${SSH_PORT:-}" ]; then
+            echo "::warning::VPS_PORT is empty in ${{ env.DEPLOY_ENVIRONMENT }}. Using port 22. Main server needs VPS_PORT=4343."
+            SSH_PORT=22
+          else
+            echo "VPS_PORT is set (${#SSH_PORT} characters) in ${{ env.DEPLOY_ENVIRONMENT }}."
+          fi
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          SSH_KEY="${{ secrets.VPS_SSH_KEY }}"
-          echo "$SSH_KEY" | grep -q "BEGIN.*PRIVATE KEY" || { echo "SSH key missing BEGIN marker"; exit 1; }
-          echo "$SSH_KEY" | grep -q "END.*PRIVATE KEY" || { echo "SSH key missing END marker"; exit 1; }
-          printf '%s\n' "$SSH_KEY" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' > ~/.ssh/deploy_key
+          echo >> ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keygen -l -f ~/.ssh/deploy_key >/dev/null
+          grep -q "BEGIN.*PRIVATE KEY" ~/.ssh/deploy_key || { echo "SSH key missing BEGIN marker"; exit 1; }
+          grep -q "END.*PRIVATE KEY" ~/.ssh/deploy_key || { echo "SSH key missing END marker"; exit 1; }
+          echo "GitHub deploy key fingerprint:"
+          ssh-keygen -l -f ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "${SSH_USER}@${SSH_HOST}" "echo ssh-ok"
 
       - name: Prepare remote build directory
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          command_timeout: 10m
-          script: |
-            set -euo pipefail
-            # VPS_APP_DIR = site root → frontend lives at backend/build
-            APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
-            APP_DIR="${APP_DIR%/}"
-            if [ "${APP_DIR##*/}" = "backend" ]; then
-              BACKEND_DIR="${APP_DIR}"
-            else
-              BACKEND_DIR="${APP_DIR}/backend"
-            fi
-            BUILD_DIR="${BACKEND_DIR}/build"
-            mkdir -p "${BUILD_DIR}"
-            # Clear previous frontend assets only (keep backend code / admin).
-            find "${BUILD_DIR}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-            echo "Frontend target: ${BUILD_DIR}"
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${SSH_PORT:-22}"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "${SSH_USER}@${SSH_HOST}" bash -s << 'ENDSSH'
+          set -euo pipefail
+          # VPS_APP_DIR = site root → frontend lives at backend/build
+          APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
+          APP_DIR="${APP_DIR%/}"
+          case "$APP_DIR" in
+            /*) ;;
+            *) echo "VPS_APP_DIR must be an absolute path, for example /var/www/umnaapp-map"; exit 1 ;;
+          esac
+          if [ "${APP_DIR##*/}" = "backend" ]; then
+            BACKEND_DIR="${APP_DIR}"
+          else
+            BACKEND_DIR="${APP_DIR}/backend"
+          fi
+          BUILD_DIR="${BACKEND_DIR}/build"
+          mkdir -p "${BUILD_DIR}"
+          # Clear previous frontend assets only (keep backend code / admin).
+          find "${BUILD_DIR}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+          echo "Frontend target: ${BUILD_DIR}"
+          ENDSSH
 
       - name: Upload frontend build
         run: |
@@ -453,39 +475,45 @@ jobs:
           ls -lh ../../frontend-build.tar.gz
 
       - name: SCP frontend build
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          source: frontend-build.tar.gz
-          target: /tmp
-          timeout: 300s
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${SSH_PORT:-22}"
+          scp -i ~/.ssh/deploy_key -P "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            frontend-build.tar.gz "${SSH_USER}@${SSH_HOST}:/tmp/"
 
       - name: Extract frontend on VPS
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          command_timeout: 10m
-          script: |
-            set -euo pipefail
-            APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
-            APP_DIR="${APP_DIR%/}"
-            if [ "${APP_DIR##*/}" = "backend" ]; then
-              BACKEND_DIR="${APP_DIR}"
-            else
-              BACKEND_DIR="${APP_DIR}/backend"
-            fi
-            BUILD_DIR="${BACKEND_DIR}/build"
-            mkdir -p "${BUILD_DIR}"
-            tar -xzf /tmp/frontend-build.tar.gz -C "${BUILD_DIR}"
-            rm -f /tmp/frontend-build.tar.gz
-            test -f "${BUILD_DIR}/index.html"
-            echo "Frontend deployed to ${BUILD_DIR}"
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${SSH_PORT:-22}"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "${SSH_USER}@${SSH_HOST}" bash -s << 'ENDSSH'
+          set -euo pipefail
+          APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
+          APP_DIR="${APP_DIR%/}"
+          case "$APP_DIR" in
+            /*) ;;
+            *) echo "VPS_APP_DIR must be an absolute path, for example /var/www/umnaapp-map"; exit 1 ;;
+          esac
+          if [ "${APP_DIR##*/}" = "backend" ]; then
+            BACKEND_DIR="${APP_DIR}"
+          else
+            BACKEND_DIR="${APP_DIR}/backend"
+          fi
+          BUILD_DIR="${BACKEND_DIR}/build"
+          mkdir -p "${BUILD_DIR}"
+          tar -xzf /tmp/frontend-build.tar.gz -C "${BUILD_DIR}"
+          rm -f /tmp/frontend-build.tar.gz
+          test -f "${BUILD_DIR}/index.html"
+          echo "Frontend deployed to ${BUILD_DIR}"
+          ENDSSH
 
       - name: Cleanup
         if: always()
@@ -534,41 +562,73 @@ jobs:
           cd admin/dist && tar -czf ../../admin-build.tar.gz .
           ls -lh ../../admin-build.tar.gz
 
+      - name: Validate SSH key
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SSH_PORT:-}" ]; then
+            echo "::warning::VPS_PORT is empty in ${{ env.DEPLOY_ENVIRONMENT }}. Using port 22. Main server needs VPS_PORT=4343."
+            SSH_PORT=22
+          else
+            echo "VPS_PORT is set (${#SSH_PORT} characters) in ${{ env.DEPLOY_ENVIRONMENT }}."
+          fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' > ~/.ssh/deploy_key
+          echo >> ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          grep -q "BEGIN.*PRIVATE KEY" ~/.ssh/deploy_key || { echo "SSH key missing BEGIN marker"; exit 1; }
+          grep -q "END.*PRIVATE KEY" ~/.ssh/deploy_key || { echo "SSH key missing END marker"; exit 1; }
+          echo "GitHub deploy key fingerprint:"
+          ssh-keygen -l -f ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "${SSH_USER}@${SSH_HOST}" "echo ssh-ok"
+
       - name: SCP admin build
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          source: admin-build.tar.gz
-          target: /tmp
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${SSH_PORT:-22}"
+          scp -i ~/.ssh/deploy_key -P "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            admin-build.tar.gz "${SSH_USER}@${SSH_HOST}:/tmp/"
 
       - name: Extract admin on VPS
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          command_timeout: 10m
-          script: |
-            set -euo pipefail
-            # VPS_APP_DIR = site root → admin lives at backend/admin/dist
-            APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
-            APP_DIR="${APP_DIR%/}"
-            if [ "${APP_DIR##*/}" = "backend" ]; then
-              BACKEND_DIR="${APP_DIR}"
-            else
-              BACKEND_DIR="${APP_DIR}/backend"
-            fi
-            ADMIN_DIR="${BACKEND_DIR}/admin/dist"
-            mkdir -p "${ADMIN_DIR}"
-            find "${ADMIN_DIR}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-            tar -xzf /tmp/admin-build.tar.gz -C "${ADMIN_DIR}"
-            rm -f /tmp/admin-build.tar.gz
-            test -f "${ADMIN_DIR}/index.html"
-            echo "Admin deployed to ${ADMIN_DIR}"
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${SSH_PORT:-22}"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "${SSH_USER}@${SSH_HOST}" bash -s << 'ENDSSH'
+          set -euo pipefail
+          # VPS_APP_DIR = site root → admin lives at backend/admin/dist
+          APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
+          APP_DIR="${APP_DIR%/}"
+          case "$APP_DIR" in
+            /*) ;;
+            *) echo "VPS_APP_DIR must be an absolute path, for example /var/www/umnaapp-map"; exit 1 ;;
+          esac
+          if [ "${APP_DIR##*/}" = "backend" ]; then
+            BACKEND_DIR="${APP_DIR}"
+          else
+            BACKEND_DIR="${APP_DIR}/backend"
+          fi
+          ADMIN_DIR="${BACKEND_DIR}/admin/dist"
+          mkdir -p "${ADMIN_DIR}"
+          find "${ADMIN_DIR}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+          tar -xzf /tmp/admin-build.tar.gz -C "${ADMIN_DIR}"
+          rm -f /tmp/admin-build.tar.gz
+          test -f "${ADMIN_DIR}/index.html"
+          echo "Admin deployed to ${ADMIN_DIR}"
+          ENDSSH
 
       - name: Cleanup
         if: always()
@@ -642,6 +702,8 @@ jobs:
           umna_ROUTE_SERVICE_URL: ${{ secrets.umna_ROUTE_SERVICE_URL }}
           umna_OSRM_PUBLIC_URL: ${{ secrets.umna_OSRM_PUBLIC_URL }}
           umna_SEARCH_SIMPLE_URL: ${{ secrets.umna_SEARCH_SIMPLE_URL }}
+          umna_REDIS_URL: ${{ secrets.umna_REDIS_URL }}
+          umna_CARTO_API_KEY: ${{ secrets.umna_CARTO_API_KEY }}
           umna_GOOGLE_API_HARD_STOP: ${{ secrets.umna_GOOGLE_API_HARD_STOP }}
           umna_PLACES_MIN_ZOOM_NEARBY: ${{ secrets.umna_PLACES_MIN_ZOOM_NEARBY }}
           umna_PLACES_MAX_NEARBY_PER_SESSION: ${{ secrets.umna_PLACES_MAX_NEARBY_PER_SESSION }}
@@ -709,6 +771,10 @@ jobs:
           # Site root → backend/build + backend/admin/dist (absolute paths for Express).
           APP_DIR=$(echo "${VPS_APP_DIR}" | tr -d '\n\r' | xargs)
           APP_DIR="${APP_DIR%/}"
+          case "$APP_DIR" in
+            /*) ;;
+            *) echo "VPS_APP_DIR must be an absolute path, for example /var/www/umnaapp-map"; exit 1 ;;
+          esac
           if [ "${APP_DIR##*/}" = "backend" ]; then
             BACKEND_DIR="${APP_DIR}"
           else
@@ -716,6 +782,13 @@ jobs:
           fi
           FRONTEND_BUILD_PATH="${BACKEND_DIR}/build"
           ADMIN_BUILD_PATH="${BACKEND_DIR}/admin/dist"
+
+          # The backend exits at startup in production when REDIS_URL is missing. Fail here,
+          # before the server's .env is replaced, instead of taking the live site down.
+          if [ "${umna_NODE_ENV:-production}" = "production" ] && [ -z "${umna_REDIS_URL:-}" ]; then
+            echo "Missing required Environment Secret: umna_REDIS_URL (${{ env.DEPLOY_ENVIRONMENT }})"
+            exit 1
+          fi
 
           # Map umna_* Environment Secrets → backend .env keys (strip umna_ prefix).
           write_kv NODE_ENV "${umna_NODE_ENV:-production}"
@@ -753,6 +826,8 @@ jobs:
           write_kv ROUTE_SERVICE_URL "$umna_ROUTE_SERVICE_URL"
           write_kv OSRM_PUBLIC_URL "$umna_OSRM_PUBLIC_URL"
           write_kv SEARCH_SIMPLE_URL "$umna_SEARCH_SIMPLE_URL"
+          write_kv REDIS_URL "$umna_REDIS_URL"
+          write_kv CARTO_API_KEY "$umna_CARTO_API_KEY"
           write_kv GOOGLE_API_HARD_STOP "$umna_GOOGLE_API_HARD_STOP"
           write_kv PLACES_MIN_ZOOM_NEARBY "$umna_PLACES_MIN_ZOOM_NEARBY"
           write_kv PLACES_MAX_NEARBY_PER_SESSION "$umna_PLACES_MAX_NEARBY_PER_SESSION"
@@ -787,8 +862,7 @@ jobs:
           write_kv DAILY_REMINDER_DRIP_INTERVAL_MINUTES "$umna_DAILY_REMINDER_DRIP_INTERVAL_MINUTES"
           write_kv DAILY_REMINDER_SEND_GAP_MS "$umna_DAILY_REMINDER_SEND_GAP_MS"
 
-          # Readable on the runner so appleboy/scp-action (Docker) can tar it.
-          # Server install step still sets mode 600 on the final .env.
+          # Readable on the runner so scp can upload it. Server install sets mode 600.
           chmod 644 "$OUT"
           # Sanity: file exists, has required keys, no secret values printed.
           test -s "$OUT"
@@ -804,158 +878,190 @@ jobs:
           echo "Static paths: FRONTEND_BUILD_PATH=${FRONTEND_BUILD_PATH} ADMIN_BUILD_PATH=${ADMIN_BUILD_PATH}"
 
       - name: Validate SSH key
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
         run: |
           set -euo pipefail
+          if [ -z "${SSH_PORT:-}" ]; then
+            echo "::warning::VPS_PORT is empty in ${{ env.DEPLOY_ENVIRONMENT }}. Using port 22. Main server needs VPS_PORT=4343."
+            SSH_PORT=22
+          else
+            echo "VPS_PORT is set (${#SSH_PORT} characters) in ${{ env.DEPLOY_ENVIRONMENT }}."
+          fi
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          SSH_KEY="${{ secrets.VPS_SSH_KEY }}"
-          echo "$SSH_KEY" | grep -q "BEGIN.*PRIVATE KEY" || exit 1
-          echo "$SSH_KEY" | grep -q "END.*PRIVATE KEY" || exit 1
-          printf '%s\n' "$SSH_KEY" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' > ~/.ssh/deploy_key
+          echo >> ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keygen -l -f ~/.ssh/deploy_key >/dev/null
+          grep -q "BEGIN.*PRIVATE KEY" ~/.ssh/deploy_key || { echo "SSH key missing BEGIN marker"; exit 1; }
+          grep -q "END.*PRIVATE KEY" ~/.ssh/deploy_key || { echo "SSH key missing END marker"; exit 1; }
+          echo "GitHub deploy key fingerprint:"
+          ssh-keygen -l -f ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "${SSH_USER}@${SSH_HOST}" "echo ssh-ok"
 
       - name: SCP backend archive and env file
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          source: backend-deploy.tar.gz,backend.env.deploy
-          target: /tmp
-          timeout: 300s
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${SSH_PORT:-22}"
+          scp -i ~/.ssh/deploy_key -P "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            backend-deploy.tar.gz backend.env.deploy "${SSH_USER}@${SSH_HOST}:/tmp/"
 
       - name: Extract backend on VPS
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          command_timeout: 10m
-          script: |
-            set -euo pipefail
-            # VPS_APP_DIR = site root → code deploys to backend/
-            APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
-            APP_DIR="${APP_DIR%/}"
-            if [ "${APP_DIR##*/}" = "backend" ]; then
-              BACKEND_DIR="${APP_DIR}"
-            else
-              BACKEND_DIR="${APP_DIR}/backend"
-            fi
-            mkdir -p "${BACKEND_DIR}/build" "${BACKEND_DIR}/admin/dist" "${BACKEND_DIR}/uploads"
-            TEMP_DIR=$(mktemp -d)
-            cd "${TEMP_DIR}"
-            tar -xzf /tmp/backend-deploy.tar.gz
-            # Preserve runtime assets that are not in the git archive.
-            [ -d "${BACKEND_DIR}/uploads" ] && mkdir -p ./uploads && cp -a "${BACKEND_DIR}/uploads/." ./uploads/ 2>/dev/null || mkdir -p ./uploads
-            [ -d "${BACKEND_DIR}/build" ] && mkdir -p ./build && cp -a "${BACKEND_DIR}/build/." ./build/ 2>/dev/null || mkdir -p ./build
-            [ -d "${BACKEND_DIR}/admin/dist" ] && mkdir -p ./admin/dist && cp -a "${BACKEND_DIR}/admin/dist/." ./admin/dist/ 2>/dev/null || mkdir -p ./admin/dist
-            # Never carry over a server-side .env — config comes only from GitHub Secrets.
-            rm -f ./.env ./.env.* 2>/dev/null || true
-            if command -v rsync >/dev/null 2>&1; then
-              rsync -a --delete \
-                --exclude 'uploads/' \
-                --exclude 'build/' \
-                --exclude 'admin/dist/' \
-                --exclude 'node_modules/' \
-                --exclude '.env' \
-                ./ "${BACKEND_DIR}/"
-            else
-              # Fallback when rsync is unavailable: copy tree, then restore preserved dirs.
-              shopt -s dotglob nullglob
-              for item in ./*; do
-                base=$(basename "$item")
-                case "$base" in
-                  uploads|build|admin|node_modules|.env) continue ;;
-                esac
-                cp -a "$item" "${BACKEND_DIR}/"
-              done
-              shopt -u dotglob nullglob
-              mkdir -p "${BACKEND_DIR}/admin"
-            fi
-            mkdir -p "${BACKEND_DIR}/uploads" "${BACKEND_DIR}/build" "${BACKEND_DIR}/admin/dist"
-            [ -d ./uploads ] && cp -a ./uploads/. "${BACKEND_DIR}/uploads/" || true
-            [ -d ./build ] && cp -a ./build/. "${BACKEND_DIR}/build/" || true
-            [ -d ./admin/dist ] && cp -a ./admin/dist/. "${BACKEND_DIR}/admin/dist/" || true
-            rm -rf "${TEMP_DIR}" /tmp/backend-deploy.tar.gz
-            echo "Backend deployed to ${BACKEND_DIR}"
-            echo "Layout: ${BACKEND_DIR}/build (frontend), ${BACKEND_DIR}/admin/dist (admin)"
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${SSH_PORT:-22}"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "${SSH_USER}@${SSH_HOST}" bash -s << 'ENDSSH'
+          set -euo pipefail
+          # VPS_APP_DIR = site root → code deploys to backend/
+          APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
+          APP_DIR="${APP_DIR%/}"
+          case "$APP_DIR" in
+            /*) ;;
+            *) echo "VPS_APP_DIR must be an absolute path, for example /var/www/umnaapp-map"; exit 1 ;;
+          esac
+          if [ "${APP_DIR##*/}" = "backend" ]; then
+            BACKEND_DIR="${APP_DIR}"
+          else
+            BACKEND_DIR="${APP_DIR}/backend"
+          fi
+          mkdir -p "${BACKEND_DIR}/build" "${BACKEND_DIR}/admin/dist" "${BACKEND_DIR}/uploads"
+          TEMP_DIR=$(mktemp -d)
+          cd "${TEMP_DIR}"
+          tar -xzf /tmp/backend-deploy.tar.gz
+          # Preserve runtime assets that are not in the git archive.
+          [ -d "${BACKEND_DIR}/uploads" ] && mkdir -p ./uploads && cp -a "${BACKEND_DIR}/uploads/." ./uploads/ 2>/dev/null || mkdir -p ./uploads
+          [ -d "${BACKEND_DIR}/build" ] && mkdir -p ./build && cp -a "${BACKEND_DIR}/build/." ./build/ 2>/dev/null || mkdir -p ./build
+          [ -d "${BACKEND_DIR}/admin/dist" ] && mkdir -p ./admin/dist && cp -a "${BACKEND_DIR}/admin/dist/." ./admin/dist/ 2>/dev/null || mkdir -p ./admin/dist
+          # Never carry over a server-side .env — config comes only from GitHub Secrets.
+          rm -f ./.env ./.env.* 2>/dev/null || true
+          if command -v rsync >/dev/null 2>&1; then
+            rsync -a --delete \
+              --exclude 'uploads/' \
+              --exclude 'build/' \
+              --exclude 'admin/dist/' \
+              --exclude 'node_modules/' \
+              --exclude '.env' \
+              ./ "${BACKEND_DIR}/"
+          else
+            # Fallback when rsync is unavailable: copy tree, then restore preserved dirs.
+            shopt -s dotglob nullglob
+            for item in ./*; do
+              base=$(basename "$item")
+              case "$base" in
+                uploads|build|admin|node_modules|.env) continue ;;
+              esac
+              cp -a "$item" "${BACKEND_DIR}/"
+            done
+            shopt -u dotglob nullglob
+            mkdir -p "${BACKEND_DIR}/admin"
+          fi
+          mkdir -p "${BACKEND_DIR}/uploads" "${BACKEND_DIR}/build" "${BACKEND_DIR}/admin/dist"
+          [ -d ./uploads ] && cp -a ./uploads/. "${BACKEND_DIR}/uploads/" || true
+          [ -d ./build ] && cp -a ./build/. "${BACKEND_DIR}/build/" || true
+          [ -d ./admin/dist ] && cp -a ./admin/dist/. "${BACKEND_DIR}/admin/dist/" || true
+          rm -rf "${TEMP_DIR}" /tmp/backend-deploy.tar.gz
+          echo "Backend deployed to ${BACKEND_DIR}"
+          echo "Layout: ${BACKEND_DIR}/build (frontend), ${BACKEND_DIR}/admin/dist (admin)"
+          ENDSSH
 
       - name: Install .env on VPS from GitHub Environment secrets
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          command_timeout: 5m
-          script: |
-            set -euo pipefail
-            APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
-            APP_DIR="${APP_DIR%/}"
-            if [ "${APP_DIR##*/}" = "backend" ]; then
-              BACKEND_DIR="${APP_DIR}"
-            else
-              BACKEND_DIR="${APP_DIR}/backend"
-            fi
-            test -f /tmp/backend.env.deploy
-            umask 077
-            mkdir -p "${BACKEND_DIR}"
-            # Replace any existing server .env entirely — do not source/merge it.
-            rm -f "${BACKEND_DIR}/.env"
-            install -m 600 /tmp/backend.env.deploy "${BACKEND_DIR}/.env"
-            rm -f /tmp/backend.env.deploy
-            # Verify required keys exist without printing values.
-            for key in NODE_ENV PORT DATABASE_URL JWT_SECRET ADMIN_SECRET FRONTEND_URL FRONTEND_BUILD_PATH ADMIN_BUILD_PATH; do
-              grep -q "^${key}=" "${BACKEND_DIR}/.env" || {
-                echo "Installed .env missing required key: ${key}"
-                exit 1
-              }
-            done
-            echo "Installed ${BACKEND_DIR}/.env from ${{ env.DEPLOY_ENVIRONMENT }} secrets ($(wc -l < "${BACKEND_DIR}/.env") lines)"
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${SSH_PORT:-22}"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "${SSH_USER}@${SSH_HOST}" bash -s << 'ENDSSH'
+          set -euo pipefail
+          APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
+          APP_DIR="${APP_DIR%/}"
+          case "$APP_DIR" in
+            /*) ;;
+            *) echo "VPS_APP_DIR must be an absolute path, for example /var/www/umnaapp-map"; exit 1 ;;
+          esac
+          if [ "${APP_DIR##*/}" = "backend" ]; then
+            BACKEND_DIR="${APP_DIR}"
+          else
+            BACKEND_DIR="${APP_DIR}/backend"
+          fi
+          test -f /tmp/backend.env.deploy
+          umask 077
+          mkdir -p "${BACKEND_DIR}"
+          # Replace any existing server .env entirely — do not source/merge it.
+          rm -f "${BACKEND_DIR}/.env"
+          install -m 600 /tmp/backend.env.deploy "${BACKEND_DIR}/.env"
+          rm -f /tmp/backend.env.deploy
+          # Verify required keys exist without printing values.
+          for key in NODE_ENV PORT DATABASE_URL JWT_SECRET ADMIN_SECRET FRONTEND_URL FRONTEND_BUILD_PATH ADMIN_BUILD_PATH; do
+            grep -q "^${key}=" "${BACKEND_DIR}/.env" || {
+              echo "Installed .env missing required key: ${key}"
+              exit 1
+            }
+          done
+          echo "Installed ${BACKEND_DIR}/.env from ${{ env.DEPLOY_ENVIRONMENT }} secrets ($(wc -l < "${BACKEND_DIR}/.env") lines)"
+          ENDSSH
 
       - name: Install dependencies and restart PM2
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          command_timeout: 20m
-          script: |
-            set -euo pipefail
-            APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
-            APP_DIR="${APP_DIR%/}"
-            if [ "${APP_DIR##*/}" = "backend" ]; then
-              BACKEND_DIR="${APP_DIR}"
-            else
-              BACKEND_DIR="${APP_DIR}/backend"
-            fi
-            cd "${BACKEND_DIR}"
-            if [ -s "$HOME/.nvm/nvm.sh" ]; then
-              export NVM_DIR="$HOME/.nvm"
-              . "$NVM_DIR/nvm.sh"
-              nvm use 22 || nvm install 22
-            fi
-            npm ci --omit=dev --no-audit --no-fund || npm install --omit=dev --no-audit --no-fund
-            npx prisma generate
-            if ! command -v pm2 >/dev/null 2>&1; then
-              npm i -g pm2@latest --no-audit --no-fund
-            fi
-            # startOrReload only accepts an ecosystem file — never pass server.js directly.
-            if [ -f ecosystem.config.cjs ]; then
-              pm2 startOrReload ecosystem.config.cjs --update-env
-            elif [ -f ecosystem.config.js ]; then
-              pm2 startOrReload ecosystem.config.js --update-env
-            elif pm2 describe umnaapp-backend >/dev/null 2>&1; then
-              pm2 reload umnaapp-backend --update-env
-            else
-              pm2 start server.js --name umnaapp-backend
-            fi
-            pm2 save || true
-            pm2 list
-            echo "PM2 running from ${BACKEND_DIR}"
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${SSH_PORT:-22}"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "${SSH_USER}@${SSH_HOST}" bash -s << 'ENDSSH'
+          set -euo pipefail
+          APP_DIR=$(echo "${{ secrets.VPS_APP_DIR }}" | tr -d '\n\r' | xargs)
+          APP_DIR="${APP_DIR%/}"
+          case "$APP_DIR" in
+            /*) ;;
+            *) echo "VPS_APP_DIR must be an absolute path, for example /var/www/umnaapp-map"; exit 1 ;;
+          esac
+          if [ "${APP_DIR##*/}" = "backend" ]; then
+            BACKEND_DIR="${APP_DIR}"
+          else
+            BACKEND_DIR="${APP_DIR}/backend"
+          fi
+          cd "${BACKEND_DIR}"
+          if [ -s "$HOME/.nvm/nvm.sh" ]; then
+            export NVM_DIR="$HOME/.nvm"
+            . "$NVM_DIR/nvm.sh"
+            nvm use 22 || nvm install 22
+          fi
+          npm ci --omit=dev --no-audit --no-fund || npm install --omit=dev --no-audit --no-fund
+          npx prisma generate
+          if ! command -v pm2 >/dev/null 2>&1; then
+            npm i -g pm2@latest --no-audit --no-fund
+          fi
+          # startOrReload only accepts an ecosystem file — never pass server.js directly.
+          if [ -f ecosystem.config.cjs ]; then
+            pm2 startOrReload ecosystem.config.cjs --update-env
+          elif [ -f ecosystem.config.js ]; then
+            pm2 startOrReload ecosystem.config.js --update-env
+          elif pm2 describe umnaapp-backend >/dev/null 2>&1; then
+            pm2 reload umnaapp-backend --update-env
+          else
+            pm2 start server.js --name umnaapp-backend
+          fi
+          pm2 save || true
+          pm2 list
+          echo "PM2 running from ${BACKEND_DIR}"
+          ENDSSH
 
       - name: Cleanup
         if: always()

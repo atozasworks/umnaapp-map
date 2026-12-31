@@ -4,6 +4,7 @@ import { LanguageProvider } from 'atozas-traslate'
 import { AuthProvider as AtozasAuthProvider } from './lib/atozas-auth-kit'
 import { AuthProvider } from './contexts/AuthContext'
 import { SocketProvider } from './contexts/SocketContext'
+import { PlanProvider } from './contexts/PlanContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import LiveLocationTokenRedirect from './components/LiveLocationTokenRedirect'
 import PwaShell from './components/PwaShell'
@@ -19,10 +20,12 @@ const OTPVerificationPage = lazy(() => import('./pages/OTPVerificationPage'))
 const HomePage = lazy(() => import('./pages/HomePage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const OpenSourcePage = lazy(() => import('./pages/OpenSourcePage'))
+const PricingPage = lazy(() => import('./pages/PricingPage'))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 const MyContributionsPage = lazy(() => import('./pages/MyContributionsPage'))
 const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'))
 const VehiclesPage = lazy(() => import('./pages/VehiclesPage'))
+const ApiKeysPage = lazy(() => import('./pages/ApiKeysPage'))
 
 function LanguageDocSync({ children }) {
   useLanguageDocAttrs()
@@ -78,10 +81,11 @@ export default function MainApp() {
   return (
     <PwaShell>
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
-      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <Router>
         <LanguageProvider>
           <LanguageDocSync>
             <AuthProvider>
+              <PlanProvider>
               <SocketProvider>
                 <Suspense fallback={<RouteFallback />}>
                   <Routes>
@@ -94,6 +98,8 @@ export default function MainApp() {
                       }
                     />
                     <Route path="/welcome" element={<LandingPage />} />
+                    <Route path="/pricing" element={<PricingPage />} />
+                    <Route path="/plans" element={<PricingPage />} />
                     <Route
                       path="/login"
                       element={
@@ -125,6 +131,14 @@ export default function MainApp() {
                       element={
                         <ProtectedRoute>
                           <SettingsPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/credentials"
+                      element={
+                        <ProtectedRoute>
+                          <ApiKeysPage />
                         </ProtectedRoute>
                       }
                     />
@@ -172,6 +186,7 @@ export default function MainApp() {
                   </Routes>
                 </Suspense>
               </SocketProvider>
+              </PlanProvider>
             </AuthProvider>
           </LanguageDocSync>
         </LanguageProvider>

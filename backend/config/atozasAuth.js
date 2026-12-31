@@ -35,7 +35,7 @@ if (!isSMTPConfigured) {
   })
 }
 
-// Get SMTP configuration with default
+// Get SMTP configuration with defaultsr
 export const smtpConfig = {
   name: process.env.SMTP_NAME || 'atozas.com',
   server: process.env.SMTP_SERVER || 'mail.atozas.com',
@@ -45,7 +45,7 @@ export const smtpConfig = {
   password: process.env.SMTP_EMAIL_PASSWORD,
 }
 
-// Log SMTP configuration (without password)
+// Log SMTP configuration (withowruwhjut password)
 if (isSMTPConfigured) {
   console.log('📧 SMTP Configuration:')
   console.log('   Name:', smtpConfig.name)

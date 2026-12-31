@@ -27,6 +27,7 @@ import {
 } from '../utils/safeRoute'
 import { highlightQuerySegments, splitPlaceSuggestion } from '../utils/gmapsSearchHighlight'
 import { getSpeechController } from '../utils/speech'
+import { usePlan, showPlanLimit } from '../hooks/usePlan'
 
 const GmapsPinIcon = () => (
   <svg className="gmaps-suggestion-pin" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -397,6 +398,8 @@ const RoutePanel = ({
   const tChooseDestination = useTranslate('Choose destination')
   const tAddStopPrefix = useTranslate('Add stop')
   const tAddDestination = useTranslate('Add destination')
+  // ATOZAS plan: extra stops on one route (the server checks again when the route is calculated).
+  const plan = usePlan()
   const tYourLocation = useTranslate('Your location')
   const tPleaseSelectBoth = useTranslate('Please select both start and end places')
   const tClose = useTranslate('Close')
@@ -908,7 +911,8 @@ const RoutePanel = ({
         setIsRouteEdited(false)
       }
     } catch (err) {
-      if (!isStale()) setError(err.response?.data?.error || err.message || tFailedRoute)
+      const refusal = err.response?.data?.code === 'ATOZAS_PLAN' ? err.response.data.message : null
+      if (!isStale()) setError(refusal || err.response?.data?.error || err.message || tFailedRoute)
     } finally {
       // Only the latest request controls the spinner; a stale request finishing
       // must not flip it off while a newer one is still running.
@@ -1230,6 +1234,17 @@ const RoutePanel = ({
 
   const addDestination = () => {
     if (destinations.length >= 9) return // max 8 intermediate + 1 final destination
+    const stopLimit = plan.enforce ? plan.limit('route_stops') : null
+    if (plan.locked('route_stops') || (typeof stopLimit === 'number' && destinations.length > stopLimit)) {
+      showPlanLimit(
+        plan,
+        'route_stops',
+        typeof stopLimit === 'number'
+          ? `Your ${plan.tierLabel} plan allows ${stopLimit} extra stops on one route. See the plans for more.`
+          : 'Routes with extra stops need a higher plan.'
+      )
+      return
+    }
     setDestinations((prev) => [...prev, { id: nextWpId.current++, place: null }])
   }
 
