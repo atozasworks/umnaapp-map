@@ -2,6 +2,7 @@ import express from 'express'
 import { body, param, validationResult } from 'express-validator'
 import { authenticateToken } from '../middleware/auth.js'
 import prisma from '../config/database.js'
+import { plans as atozasPlans } from '../atozas/plans.js'
 
 const router = express.Router()
 
@@ -37,6 +38,10 @@ router.get('/', authenticateToken, async (req, res) => {
 router.post(
   '/',
   authenticateToken,
+  // ATOZAS plan: how many vehicles the plan keeps
+  atozasPlans.requireFeature('vehicles', {
+    total: (req) => prisma.vehicle.count({ where: { userId: req.user.id } }),
+  }),
   [
     body('name').trim().notEmpty().withMessage('Vehicle name is required'),
     body('licensePlate').optional().trim(),
