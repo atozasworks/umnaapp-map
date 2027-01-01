@@ -36,6 +36,7 @@ import LandingInstallPopup from '../components/LandingInstallPopup'
 import NotificationBell from '../components/NotificationBell'
 import { usePwaInstall } from '../hooks/usePwaInstall'
 import useSafeRouteMonitor from '../hooks/useSafeRouteMonitor'
+import { usePlan, PLANS_URL } from '../hooks/usePlan'
 import api from '../services/api'
 import { PLACE_CATEGORIES } from '../constants/placeCategories'
 import { buildDuplicatePopupPayload, buildPlaceAddedPayload } from '../utils/placePopupPayloads'
@@ -215,6 +216,7 @@ import { isPersistedPlaceId, isUnifiedPlaceId } from '../utils/placeSource'
 
 const HomePage = () => {
   const { user, logout, updateProfilePicture, isAuthenticated } = useAuth()
+  const plan = usePlan()
   const navigateTo = useNavigate()
   const location = useLocation()
   const mapRef = useRef(null)
@@ -2847,13 +2849,18 @@ const HomePage = () => {
                 )}
                 <button
                   type="button"
-                  onClick={() => { setShowMenu(false); navigateTo('/pricing') }}
+                  onClick={() => { setShowMenu(false); navigateTo(PLANS_URL) }}
                   className="w-full flex items-center gap-3 px-4 sm:px-5 py-3.5 sm:py-3 min-h-[48px] sm:min-h-0 hover:bg-slate-50 active:bg-slate-100 transition-colors text-left touch-manipulation"
                 >
                   <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V6m0 10v2m8-8a8 8 0 11-16 0 8 8 0 0116 0z" />
                   </svg>
                   <span className="text-sm font-medium text-slate-800">{menuPricing}</span>
+                  {plan.me && (
+                    <span className="ml-auto rounded-full bg-primary-50 px-2.5 py-0.5 text-[11px] font-semibold text-primary-700">
+                      {plan.tierLabel}
+                    </span>
+                  )}
                 </button>
                 <button
                   type="button"
