@@ -538,8 +538,8 @@ const LandingPage = () => {
                   Run UMNAAPP on your own machine
                 </h2>
                 <p className="text-slate-400 text-lg leading-relaxed mb-8">
-                  UMNAAPP is a free, open-source project. Clone the repo from GitHub, set up your environment,
-                  and run the full stack locally — React frontend, Node.js backend, PostgreSQL, and real-time map sync.
+                  The UMNAAPP source code is open source under the MIT License: clone it from GitHub and run the full stack
+                  yourself, free. This hosted site has a Free plan and paid plans for more saved places, offline areas, vehicles and AI use.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-4 mb-8">
@@ -614,7 +614,7 @@ const LandingPage = () => {
                   Ready to map your world?
                 </h2>
                 <p className="text-white/85 text-lg max-w-lg mx-auto mb-10">
-                  Join thousands exploring smarter. Free to start — no credit card needed.
+                  Free to start — no credit card needed.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <Link
@@ -649,9 +649,6 @@ const LandingPage = () => {
                 UMNAAPP
               </span>
             </Link>
-            <p className="text-sm text-slate-500 order-3 sm:order-none">
-              &copy; {new Date().getFullYear()} UMNAAPP. All rights reserved.
-            </p>
             <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-sm font-medium">
               <Link to="/pricing" className="text-slate-600 hover:text-primary-600 transition-colors">
                 Pricing
@@ -674,6 +671,20 @@ const LandingPage = () => {
                 GitHub
               </a>
             </div>
+          </div>
+          <div className="mt-6 pt-6 border-t border-slate-200 text-center text-xs text-slate-500 space-y-2">
+            <p>&copy; {new Date().getFullYear()} UMNAAPP is owned and operated by AtoZ Automation Solutions Pvt. Ltd. · GSTIN 07AATCA2287M1ZZ</p>
+            <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+              <a href="https://atozasindia.in/legal/terms.html" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">Terms</a>
+              <a href="https://atozasindia.in/legal/privacy-policy.html" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">Privacy</a>
+              <a href="https://atozasindia.in/legal/refund-policy.html" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">Refund &amp; Cancellation</a>
+              <a href="https://atozasindia.in/legal/terms.html#grievance" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">Grievance Officer</a>
+              <a href="https://atozasindia.in/legal/contact.html" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">Contact</a>
+            </p>
+            <p>
+              Map data ©{' '}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary-600">OpenStreetMap contributors</a>
+            </p>
           </div>
         </div>
       </footer>

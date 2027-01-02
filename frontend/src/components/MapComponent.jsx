@@ -283,7 +283,7 @@ const applyBasemapToMap = (map, mode, streetUrl, { onRouteLayers } = {}) => {
         tileSize: 256,
         minzoom: 0,
         maxzoom: RASTER_SOURCE_MAX_ZOOM,
-        attribution: '© CARTO © OpenStreetMap',
+        attribution: '© CARTO © OpenStreetMap contributors',
       })
       map.addLayer({
         id: BASEMAP_LABEL_LAYER_ID,
@@ -1262,7 +1262,7 @@ const MapComponent = forwardRef(({
     const initialBasemap = readStoredBasemapMode()
     const initialTileUrls = getBasemapTileUrls(initialBasemap, tileUrl)
     const attribution =
-      '© OpenStreetMap © CARTO © Esri © OpenTopoMap' +
+      '© OpenStreetMap contributors © CARTO © Esri © OpenTopoMap' +
       (tileUrl.includes('cartocdn') ? '' : ' © UMNAAPP')
     const indiaBounds = [
       [68.0, 6.0],
