@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslate } from '../lib/i18n'
 import api from '../services/api'
+import { planRefusal } from '../utils/planRefusal'
+import PlanLimitNote from './PlanLimitNote'
 
 const SUGGESTIONS = [
   'How do I register?',
@@ -11,6 +13,9 @@ const SUGGESTIONS = [
 
 const WELCOME =
   "Hi! I'm the UmnaApp Maps assistant. I can help you with registration, using the map, search, directions, adding places, reviews, favorites, notifications, extraction and polygon tools. How can I help?"
+
+/** The server takes this many characters per message; an answer sent back as history can be longer. */
+const MAX_MESSAGE_CHARS = 1500
 
 /**
  * Floating support chatbot for UmnaApp Maps.
@@ -58,7 +63,7 @@ const MapAssistantChatbot = ({ context = null }) => {
       const payload = nextMessages
         .filter((m) => m.role === 'user' || m.role === 'assistant')
         .slice(-12)
-        .map((m) => ({ role: m.role, content: m.content }))
+        .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MESSAGE_CHARS) }))
 
       const body = { messages: payload }
       if (context && Number.isFinite(context.lat) && Number.isFinite(context.lng)) {
@@ -68,8 +73,13 @@ const MapAssistantChatbot = ({ context = null }) => {
       const reply = (data?.reply || '').trim() || tError
       setFaqMode(data?.aiEnabled === false)
       setMessages((prev) => [...prev, { role: 'assistant', content: reply }])
-    } catch {
-      setMessages((prev) => [...prev, { role: 'assistant', content: tError }])
+    } catch (err) {
+      const refusal = planRefusal(err)
+      // Role 'plan' is only shown here: it is not sent to the assistant with the next question.
+      setMessages((prev) => [
+        ...prev,
+        refusal ? { role: 'plan', refusal } : { role: 'assistant', content: tError },
+      ])
     } finally {
       setLoading(false)
     }
@@ -141,19 +151,23 @@ const MapAssistantChatbot = ({ context = null }) => {
 
             {/* Messages */}
             <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-3 bg-slate-50">
-              {messages.map((m, i) => (
-                <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div
-                    className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm leading-relaxed ${
-                      m.role === 'user'
-                        ? 'bg-primary-600 text-white rounded-br-md'
-                        : 'bg-white text-slate-700 shadow-sm border border-slate-100 rounded-bl-md'
-                    }`}
-                  >
-                    {m.content}
+              {messages.map((m, i) =>
+                m.role === 'plan' ? (
+                  <PlanLimitNote key={i} refusal={m.refusal} className="max-w-[85%] px-3 py-2 text-sm leading-relaxed" />
+                ) : (
+                  <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                    <div
+                      className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm leading-relaxed ${
+                        m.role === 'user'
+                          ? 'bg-primary-600 text-white rounded-br-md'
+                          : 'bg-white text-slate-700 shadow-sm border border-slate-100 rounded-bl-md'
+                      }`}
+                    >
+                      {m.content}
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              )}
 
               {loading && (
                 <div className="flex justify-start">

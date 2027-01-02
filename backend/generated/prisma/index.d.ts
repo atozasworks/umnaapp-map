@@ -49,16 +49,6 @@ export type OTPVerification = $Result.DefaultSelection<Prisma.$OTPVerificationPa
  */
 export type Session = $Result.DefaultSelection<Prisma.$SessionPayload>
 /**
- * Model Vehicle
- * 
- */
-export type Vehicle = $Result.DefaultSelection<Prisma.$VehiclePayload>
-/**
- * Model Location
- * 
- */
-export type Location = $Result.DefaultSelection<Prisma.$LocationPayload>
-/**
  * Model Route
  * 
  */
@@ -326,26 +316,6 @@ export class PrismaClient<
     * ```
     */
   get session(): Prisma.SessionDelegate<ExtArgs>;
-
-  /**
-   * `prisma.vehicle`: Exposes CRUD operations for the **Vehicle** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more Vehicles
-    * const vehicles = await prisma.vehicle.findMany()
-    * ```
-    */
-  get vehicle(): Prisma.VehicleDelegate<ExtArgs>;
-
-  /**
-   * `prisma.location`: Exposes CRUD operations for the **Location** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more Locations
-    * const locations = await prisma.location.findMany()
-    * ```
-    */
-  get location(): Prisma.LocationDelegate<ExtArgs>;
 
   /**
    * `prisma.route`: Exposes CRUD operations for the **Route** model.
@@ -944,8 +914,6 @@ export namespace Prisma {
     PushSubscription: 'PushSubscription',
     OTPVerification: 'OTPVerification',
     Session: 'Session',
-    Vehicle: 'Vehicle',
-    Location: 'Location',
     Route: 'Route',
     Place: 'Place',
     Favorite: 'Favorite',
@@ -976,7 +944,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "user" | "notification" | "feedback" | "notificationPreference" | "pushSubscription" | "oTPVerification" | "session" | "vehicle" | "location" | "route" | "place" | "favorite" | "placeReview" | "placePhoto" | "businessClaim" | "placeLabel" | "placeAudit" | "liveLocationShare" | "liveLocationViewer" | "safetyHazardReport" | "legalDocument" | "apiKey" | "adminAllowedEmail" | "adminOtp"
+      modelProps: "user" | "notification" | "feedback" | "notificationPreference" | "pushSubscription" | "oTPVerification" | "session" | "route" | "place" | "favorite" | "placeReview" | "placePhoto" | "businessClaim" | "placeLabel" | "placeAudit" | "liveLocationShare" | "liveLocationViewer" | "safetyHazardReport" | "legalDocument" | "apiKey" | "adminAllowedEmail" | "adminOtp"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1467,146 +1435,6 @@ export namespace Prisma {
           count: {
             args: Prisma.SessionCountArgs<ExtArgs>
             result: $Utils.Optional<SessionCountAggregateOutputType> | number
-          }
-        }
-      }
-      Vehicle: {
-        payload: Prisma.$VehiclePayload<ExtArgs>
-        fields: Prisma.VehicleFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.VehicleFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$VehiclePayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.VehicleFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$VehiclePayload>
-          }
-          findFirst: {
-            args: Prisma.VehicleFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$VehiclePayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.VehicleFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$VehiclePayload>
-          }
-          findMany: {
-            args: Prisma.VehicleFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$VehiclePayload>[]
-          }
-          create: {
-            args: Prisma.VehicleCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$VehiclePayload>
-          }
-          createMany: {
-            args: Prisma.VehicleCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.VehicleCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$VehiclePayload>[]
-          }
-          delete: {
-            args: Prisma.VehicleDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$VehiclePayload>
-          }
-          update: {
-            args: Prisma.VehicleUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$VehiclePayload>
-          }
-          deleteMany: {
-            args: Prisma.VehicleDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.VehicleUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          upsert: {
-            args: Prisma.VehicleUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$VehiclePayload>
-          }
-          aggregate: {
-            args: Prisma.VehicleAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateVehicle>
-          }
-          groupBy: {
-            args: Prisma.VehicleGroupByArgs<ExtArgs>
-            result: $Utils.Optional<VehicleGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.VehicleCountArgs<ExtArgs>
-            result: $Utils.Optional<VehicleCountAggregateOutputType> | number
-          }
-        }
-      }
-      Location: {
-        payload: Prisma.$LocationPayload<ExtArgs>
-        fields: Prisma.LocationFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.LocationFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$LocationPayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.LocationFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$LocationPayload>
-          }
-          findFirst: {
-            args: Prisma.LocationFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$LocationPayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.LocationFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$LocationPayload>
-          }
-          findMany: {
-            args: Prisma.LocationFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$LocationPayload>[]
-          }
-          create: {
-            args: Prisma.LocationCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$LocationPayload>
-          }
-          createMany: {
-            args: Prisma.LocationCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.LocationCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$LocationPayload>[]
-          }
-          delete: {
-            args: Prisma.LocationDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$LocationPayload>
-          }
-          update: {
-            args: Prisma.LocationUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$LocationPayload>
-          }
-          deleteMany: {
-            args: Prisma.LocationDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.LocationUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          upsert: {
-            args: Prisma.LocationUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$LocationPayload>
-          }
-          aggregate: {
-            args: Prisma.LocationAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateLocation>
-          }
-          groupBy: {
-            args: Prisma.LocationGroupByArgs<ExtArgs>
-            result: $Utils.Optional<LocationGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.LocationCountArgs<ExtArgs>
-            result: $Utils.Optional<LocationCountAggregateOutputType> | number
           }
         }
       }
@@ -2823,8 +2651,6 @@ export namespace Prisma {
   export type UserCountOutputType = {
     otpVerifications: number
     sessions: number
-    vehicles: number
-    locations: number
     routes: number
     places: number
     placeReviews: number
@@ -2844,8 +2670,6 @@ export namespace Prisma {
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     otpVerifications?: boolean | UserCountOutputTypeCountOtpVerificationsArgs
     sessions?: boolean | UserCountOutputTypeCountSessionsArgs
-    vehicles?: boolean | UserCountOutputTypeCountVehiclesArgs
-    locations?: boolean | UserCountOutputTypeCountLocationsArgs
     routes?: boolean | UserCountOutputTypeCountRoutesArgs
     places?: boolean | UserCountOutputTypeCountPlacesArgs
     placeReviews?: boolean | UserCountOutputTypeCountPlaceReviewsArgs
@@ -2885,20 +2709,6 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SessionWhereInput
-  }
-
-  /**
-   * UserCountOutputType without action
-   */
-  export type UserCountOutputTypeCountVehiclesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: VehicleWhereInput
-  }
-
-  /**
-   * UserCountOutputType without action
-   */
-  export type UserCountOutputTypeCountLocationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: LocationWhereInput
   }
 
   /**
@@ -2997,46 +2807,6 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountApiKeysArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ApiKeyWhereInput
-  }
-
-
-  /**
-   * Count Type VehicleCountOutputType
-   */
-
-  export type VehicleCountOutputType = {
-    locations: number
-    routes: number
-  }
-
-  export type VehicleCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    locations?: boolean | VehicleCountOutputTypeCountLocationsArgs
-    routes?: boolean | VehicleCountOutputTypeCountRoutesArgs
-  }
-
-  // Custom InputTypes
-  /**
-   * VehicleCountOutputType without action
-   */
-  export type VehicleCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the VehicleCountOutputType
-     */
-    select?: VehicleCountOutputTypeSelect<ExtArgs> | null
-  }
-
-  /**
-   * VehicleCountOutputType without action
-   */
-  export type VehicleCountOutputTypeCountLocationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: LocationWhereInput
-  }
-
-  /**
-   * VehicleCountOutputType without action
-   */
-  export type VehicleCountOutputTypeCountRoutesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: RouteWhereInput
   }
 
 
@@ -3380,8 +3150,6 @@ export namespace Prisma {
     updatedAt?: boolean
     otpVerifications?: boolean | User$otpVerificationsArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
-    vehicles?: boolean | User$vehiclesArgs<ExtArgs>
-    locations?: boolean | User$locationsArgs<ExtArgs>
     routes?: boolean | User$routesArgs<ExtArgs>
     places?: boolean | User$placesArgs<ExtArgs>
     placeReviews?: boolean | User$placeReviewsArgs<ExtArgs>
@@ -3437,8 +3205,6 @@ export namespace Prisma {
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     otpVerifications?: boolean | User$otpVerificationsArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
-    vehicles?: boolean | User$vehiclesArgs<ExtArgs>
-    locations?: boolean | User$locationsArgs<ExtArgs>
     routes?: boolean | User$routesArgs<ExtArgs>
     places?: boolean | User$placesArgs<ExtArgs>
     placeReviews?: boolean | User$placeReviewsArgs<ExtArgs>
@@ -3463,8 +3229,6 @@ export namespace Prisma {
     objects: {
       otpVerifications: Prisma.$OTPVerificationPayload<ExtArgs>[]
       sessions: Prisma.$SessionPayload<ExtArgs>[]
-      vehicles: Prisma.$VehiclePayload<ExtArgs>[]
-      locations: Prisma.$LocationPayload<ExtArgs>[]
       routes: Prisma.$RoutePayload<ExtArgs>[]
       places: Prisma.$PlacePayload<ExtArgs>[]
       placeReviews: Prisma.$PlaceReviewPayload<ExtArgs>[]
@@ -3862,8 +3626,6 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     otpVerifications<T extends User$otpVerificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$otpVerificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OTPVerificationPayload<ExtArgs>, T, "findMany"> | Null>
     sessions<T extends User$sessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany"> | Null>
-    vehicles<T extends User$vehiclesArgs<ExtArgs> = {}>(args?: Subset<T, User$vehiclesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findMany"> | Null>
-    locations<T extends User$locationsArgs<ExtArgs> = {}>(args?: Subset<T, User$locationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findMany"> | Null>
     routes<T extends User$routesArgs<ExtArgs> = {}>(args?: Subset<T, User$routesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RoutePayload<ExtArgs>, T, "findMany"> | Null>
     places<T extends User$placesArgs<ExtArgs> = {}>(args?: Subset<T, User$placesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlacePayload<ExtArgs>, T, "findMany"> | Null>
     placeReviews<T extends User$placeReviewsArgs<ExtArgs> = {}>(args?: Subset<T, User$placeReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlaceReviewPayload<ExtArgs>, T, "findMany"> | Null>
@@ -4273,46 +4035,6 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SessionScalarFieldEnum | SessionScalarFieldEnum[]
-  }
-
-  /**
-   * User.vehicles
-   */
-  export type User$vehiclesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    where?: VehicleWhereInput
-    orderBy?: VehicleOrderByWithRelationInput | VehicleOrderByWithRelationInput[]
-    cursor?: VehicleWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: VehicleScalarFieldEnum | VehicleScalarFieldEnum[]
-  }
-
-  /**
-   * User.locations
-   */
-  export type User$locationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-    where?: LocationWhereInput
-    orderBy?: LocationOrderByWithRelationInput | LocationOrderByWithRelationInput[]
-    cursor?: LocationWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: LocationScalarFieldEnum | LocationScalarFieldEnum[]
   }
 
   /**
@@ -10497,2092 +10219,6 @@ export namespace Prisma {
 
 
   /**
-   * Model Vehicle
-   */
-
-  export type AggregateVehicle = {
-    _count: VehicleCountAggregateOutputType | null
-    _min: VehicleMinAggregateOutputType | null
-    _max: VehicleMaxAggregateOutputType | null
-  }
-
-  export type VehicleMinAggregateOutputType = {
-    id: string | null
-    name: string | null
-    licensePlate: string | null
-    type: string | null
-    status: string | null
-    userId: string | null
-    createdAt: Date | null
-    updatedAt: Date | null
-  }
-
-  export type VehicleMaxAggregateOutputType = {
-    id: string | null
-    name: string | null
-    licensePlate: string | null
-    type: string | null
-    status: string | null
-    userId: string | null
-    createdAt: Date | null
-    updatedAt: Date | null
-  }
-
-  export type VehicleCountAggregateOutputType = {
-    id: number
-    name: number
-    licensePlate: number
-    type: number
-    status: number
-    userId: number
-    createdAt: number
-    updatedAt: number
-    _all: number
-  }
-
-
-  export type VehicleMinAggregateInputType = {
-    id?: true
-    name?: true
-    licensePlate?: true
-    type?: true
-    status?: true
-    userId?: true
-    createdAt?: true
-    updatedAt?: true
-  }
-
-  export type VehicleMaxAggregateInputType = {
-    id?: true
-    name?: true
-    licensePlate?: true
-    type?: true
-    status?: true
-    userId?: true
-    createdAt?: true
-    updatedAt?: true
-  }
-
-  export type VehicleCountAggregateInputType = {
-    id?: true
-    name?: true
-    licensePlate?: true
-    type?: true
-    status?: true
-    userId?: true
-    createdAt?: true
-    updatedAt?: true
-    _all?: true
-  }
-
-  export type VehicleAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Vehicle to aggregate.
-     */
-    where?: VehicleWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Vehicles to fetch.
-     */
-    orderBy?: VehicleOrderByWithRelationInput | VehicleOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: VehicleWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Vehicles from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Vehicles.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned Vehicles
-    **/
-    _count?: true | VehicleCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: VehicleMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: VehicleMaxAggregateInputType
-  }
-
-  export type GetVehicleAggregateType<T extends VehicleAggregateArgs> = {
-        [P in keyof T & keyof AggregateVehicle]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateVehicle[P]>
-      : GetScalarType<T[P], AggregateVehicle[P]>
-  }
-
-
-
-
-  export type VehicleGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: VehicleWhereInput
-    orderBy?: VehicleOrderByWithAggregationInput | VehicleOrderByWithAggregationInput[]
-    by: VehicleScalarFieldEnum[] | VehicleScalarFieldEnum
-    having?: VehicleScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: VehicleCountAggregateInputType | true
-    _min?: VehicleMinAggregateInputType
-    _max?: VehicleMaxAggregateInputType
-  }
-
-  export type VehicleGroupByOutputType = {
-    id: string
-    name: string
-    licensePlate: string | null
-    type: string
-    status: string
-    userId: string
-    createdAt: Date
-    updatedAt: Date
-    _count: VehicleCountAggregateOutputType | null
-    _min: VehicleMinAggregateOutputType | null
-    _max: VehicleMaxAggregateOutputType | null
-  }
-
-  type GetVehicleGroupByPayload<T extends VehicleGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<VehicleGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof VehicleGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], VehicleGroupByOutputType[P]>
-            : GetScalarType<T[P], VehicleGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type VehicleSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    name?: boolean
-    licensePlate?: boolean
-    type?: boolean
-    status?: boolean
-    userId?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    user?: boolean | UserDefaultArgs<ExtArgs>
-    locations?: boolean | Vehicle$locationsArgs<ExtArgs>
-    routes?: boolean | Vehicle$routesArgs<ExtArgs>
-    _count?: boolean | VehicleCountOutputTypeDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["vehicle"]>
-
-  export type VehicleSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    name?: boolean
-    licensePlate?: boolean
-    type?: boolean
-    status?: boolean
-    userId?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    user?: boolean | UserDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["vehicle"]>
-
-  export type VehicleSelectScalar = {
-    id?: boolean
-    name?: boolean
-    licensePlate?: boolean
-    type?: boolean
-    status?: boolean
-    userId?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-  }
-
-  export type VehicleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    user?: boolean | UserDefaultArgs<ExtArgs>
-    locations?: boolean | Vehicle$locationsArgs<ExtArgs>
-    routes?: boolean | Vehicle$routesArgs<ExtArgs>
-    _count?: boolean | VehicleCountOutputTypeDefaultArgs<ExtArgs>
-  }
-  export type VehicleIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    user?: boolean | UserDefaultArgs<ExtArgs>
-  }
-
-  export type $VehiclePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "Vehicle"
-    objects: {
-      user: Prisma.$UserPayload<ExtArgs>
-      locations: Prisma.$LocationPayload<ExtArgs>[]
-      routes: Prisma.$RoutePayload<ExtArgs>[]
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      id: string
-      name: string
-      licensePlate: string | null
-      type: string
-      status: string
-      userId: string
-      createdAt: Date
-      updatedAt: Date
-    }, ExtArgs["result"]["vehicle"]>
-    composites: {}
-  }
-
-  type VehicleGetPayload<S extends boolean | null | undefined | VehicleDefaultArgs> = $Result.GetResult<Prisma.$VehiclePayload, S>
-
-  type VehicleCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
-    Omit<VehicleFindManyArgs, 'select' | 'include' | 'distinct'> & {
-      select?: VehicleCountAggregateInputType | true
-    }
-
-  export interface VehicleDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Vehicle'], meta: { name: 'Vehicle' } }
-    /**
-     * Find zero or one Vehicle that matches the filter.
-     * @param {VehicleFindUniqueArgs} args - Arguments to find a Vehicle
-     * @example
-     * // Get one Vehicle
-     * const vehicle = await prisma.vehicle.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends VehicleFindUniqueArgs>(args: SelectSubset<T, VehicleFindUniqueArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
-
-    /**
-     * Find one Vehicle that matches the filter or throw an error with `error.code='P2025'` 
-     * if no matches were found.
-     * @param {VehicleFindUniqueOrThrowArgs} args - Arguments to find a Vehicle
-     * @example
-     * // Get one Vehicle
-     * const vehicle = await prisma.vehicle.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends VehicleFindUniqueOrThrowArgs>(args: SelectSubset<T, VehicleFindUniqueOrThrowArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
-
-    /**
-     * Find the first Vehicle that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {VehicleFindFirstArgs} args - Arguments to find a Vehicle
-     * @example
-     * // Get one Vehicle
-     * const vehicle = await prisma.vehicle.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends VehicleFindFirstArgs>(args?: SelectSubset<T, VehicleFindFirstArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
-
-    /**
-     * Find the first Vehicle that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {VehicleFindFirstOrThrowArgs} args - Arguments to find a Vehicle
-     * @example
-     * // Get one Vehicle
-     * const vehicle = await prisma.vehicle.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends VehicleFindFirstOrThrowArgs>(args?: SelectSubset<T, VehicleFindFirstOrThrowArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
-
-    /**
-     * Find zero or more Vehicles that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {VehicleFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all Vehicles
-     * const vehicles = await prisma.vehicle.findMany()
-     * 
-     * // Get first 10 Vehicles
-     * const vehicles = await prisma.vehicle.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const vehicleWithIdOnly = await prisma.vehicle.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends VehicleFindManyArgs>(args?: SelectSubset<T, VehicleFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findMany">>
-
-    /**
-     * Create a Vehicle.
-     * @param {VehicleCreateArgs} args - Arguments to create a Vehicle.
-     * @example
-     * // Create one Vehicle
-     * const Vehicle = await prisma.vehicle.create({
-     *   data: {
-     *     // ... data to create a Vehicle
-     *   }
-     * })
-     * 
-     */
-    create<T extends VehicleCreateArgs>(args: SelectSubset<T, VehicleCreateArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "create">, never, ExtArgs>
-
-    /**
-     * Create many Vehicles.
-     * @param {VehicleCreateManyArgs} args - Arguments to create many Vehicles.
-     * @example
-     * // Create many Vehicles
-     * const vehicle = await prisma.vehicle.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends VehicleCreateManyArgs>(args?: SelectSubset<T, VehicleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many Vehicles and returns the data saved in the database.
-     * @param {VehicleCreateManyAndReturnArgs} args - Arguments to create many Vehicles.
-     * @example
-     * // Create many Vehicles
-     * const vehicle = await prisma.vehicle.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many Vehicles and only return the `id`
-     * const vehicleWithIdOnly = await prisma.vehicle.createManyAndReturn({ 
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends VehicleCreateManyAndReturnArgs>(args?: SelectSubset<T, VehicleCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "createManyAndReturn">>
-
-    /**
-     * Delete a Vehicle.
-     * @param {VehicleDeleteArgs} args - Arguments to delete one Vehicle.
-     * @example
-     * // Delete one Vehicle
-     * const Vehicle = await prisma.vehicle.delete({
-     *   where: {
-     *     // ... filter to delete one Vehicle
-     *   }
-     * })
-     * 
-     */
-    delete<T extends VehicleDeleteArgs>(args: SelectSubset<T, VehicleDeleteArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "delete">, never, ExtArgs>
-
-    /**
-     * Update one Vehicle.
-     * @param {VehicleUpdateArgs} args - Arguments to update one Vehicle.
-     * @example
-     * // Update one Vehicle
-     * const vehicle = await prisma.vehicle.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends VehicleUpdateArgs>(args: SelectSubset<T, VehicleUpdateArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "update">, never, ExtArgs>
-
-    /**
-     * Delete zero or more Vehicles.
-     * @param {VehicleDeleteManyArgs} args - Arguments to filter Vehicles to delete.
-     * @example
-     * // Delete a few Vehicles
-     * const { count } = await prisma.vehicle.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends VehicleDeleteManyArgs>(args?: SelectSubset<T, VehicleDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Vehicles.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {VehicleUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many Vehicles
-     * const vehicle = await prisma.vehicle.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends VehicleUpdateManyArgs>(args: SelectSubset<T, VehicleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create or update one Vehicle.
-     * @param {VehicleUpsertArgs} args - Arguments to update or create a Vehicle.
-     * @example
-     * // Update or create a Vehicle
-     * const vehicle = await prisma.vehicle.upsert({
-     *   create: {
-     *     // ... data to create a Vehicle
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the Vehicle we want to update
-     *   }
-     * })
-     */
-    upsert<T extends VehicleUpsertArgs>(args: SelectSubset<T, VehicleUpsertArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "upsert">, never, ExtArgs>
-
-
-    /**
-     * Count the number of Vehicles.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {VehicleCountArgs} args - Arguments to filter Vehicles to count.
-     * @example
-     * // Count the number of Vehicles
-     * const count = await prisma.vehicle.count({
-     *   where: {
-     *     // ... the filter for the Vehicles we want to count
-     *   }
-     * })
-    **/
-    count<T extends VehicleCountArgs>(
-      args?: Subset<T, VehicleCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], VehicleCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a Vehicle.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {VehicleAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends VehicleAggregateArgs>(args: Subset<T, VehicleAggregateArgs>): Prisma.PrismaPromise<GetVehicleAggregateType<T>>
-
-    /**
-     * Group by Vehicle.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {VehicleGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends VehicleGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: VehicleGroupByArgs['orderBy'] }
-        : { orderBy?: VehicleGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, VehicleGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetVehicleGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the Vehicle model
-   */
-  readonly fields: VehicleFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for Vehicle.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__VehicleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
-    locations<T extends Vehicle$locationsArgs<ExtArgs> = {}>(args?: Subset<T, Vehicle$locationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findMany"> | Null>
-    routes<T extends Vehicle$routesArgs<ExtArgs> = {}>(args?: Subset<T, Vehicle$routesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RoutePayload<ExtArgs>, T, "findMany"> | Null>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the Vehicle model
-   */ 
-  interface VehicleFieldRefs {
-    readonly id: FieldRef<"Vehicle", 'String'>
-    readonly name: FieldRef<"Vehicle", 'String'>
-    readonly licensePlate: FieldRef<"Vehicle", 'String'>
-    readonly type: FieldRef<"Vehicle", 'String'>
-    readonly status: FieldRef<"Vehicle", 'String'>
-    readonly userId: FieldRef<"Vehicle", 'String'>
-    readonly createdAt: FieldRef<"Vehicle", 'DateTime'>
-    readonly updatedAt: FieldRef<"Vehicle", 'DateTime'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * Vehicle findUnique
-   */
-  export type VehicleFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    /**
-     * Filter, which Vehicle to fetch.
-     */
-    where: VehicleWhereUniqueInput
-  }
-
-  /**
-   * Vehicle findUniqueOrThrow
-   */
-  export type VehicleFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    /**
-     * Filter, which Vehicle to fetch.
-     */
-    where: VehicleWhereUniqueInput
-  }
-
-  /**
-   * Vehicle findFirst
-   */
-  export type VehicleFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    /**
-     * Filter, which Vehicle to fetch.
-     */
-    where?: VehicleWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Vehicles to fetch.
-     */
-    orderBy?: VehicleOrderByWithRelationInput | VehicleOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Vehicles.
-     */
-    cursor?: VehicleWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Vehicles from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Vehicles.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Vehicles.
-     */
-    distinct?: VehicleScalarFieldEnum | VehicleScalarFieldEnum[]
-  }
-
-  /**
-   * Vehicle findFirstOrThrow
-   */
-  export type VehicleFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    /**
-     * Filter, which Vehicle to fetch.
-     */
-    where?: VehicleWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Vehicles to fetch.
-     */
-    orderBy?: VehicleOrderByWithRelationInput | VehicleOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Vehicles.
-     */
-    cursor?: VehicleWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Vehicles from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Vehicles.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Vehicles.
-     */
-    distinct?: VehicleScalarFieldEnum | VehicleScalarFieldEnum[]
-  }
-
-  /**
-   * Vehicle findMany
-   */
-  export type VehicleFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    /**
-     * Filter, which Vehicles to fetch.
-     */
-    where?: VehicleWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Vehicles to fetch.
-     */
-    orderBy?: VehicleOrderByWithRelationInput | VehicleOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing Vehicles.
-     */
-    cursor?: VehicleWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Vehicles from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Vehicles.
-     */
-    skip?: number
-    distinct?: VehicleScalarFieldEnum | VehicleScalarFieldEnum[]
-  }
-
-  /**
-   * Vehicle create
-   */
-  export type VehicleCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    /**
-     * The data needed to create a Vehicle.
-     */
-    data: XOR<VehicleCreateInput, VehicleUncheckedCreateInput>
-  }
-
-  /**
-   * Vehicle createMany
-   */
-  export type VehicleCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many Vehicles.
-     */
-    data: VehicleCreateManyInput | VehicleCreateManyInput[]
-    skipDuplicates?: boolean
-  }
-
-  /**
-   * Vehicle createManyAndReturn
-   */
-  export type VehicleCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * The data used to create many Vehicles.
-     */
-    data: VehicleCreateManyInput | VehicleCreateManyInput[]
-    skipDuplicates?: boolean
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleIncludeCreateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * Vehicle update
-   */
-  export type VehicleUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    /**
-     * The data needed to update a Vehicle.
-     */
-    data: XOR<VehicleUpdateInput, VehicleUncheckedUpdateInput>
-    /**
-     * Choose, which Vehicle to update.
-     */
-    where: VehicleWhereUniqueInput
-  }
-
-  /**
-   * Vehicle updateMany
-   */
-  export type VehicleUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update Vehicles.
-     */
-    data: XOR<VehicleUpdateManyMutationInput, VehicleUncheckedUpdateManyInput>
-    /**
-     * Filter which Vehicles to update
-     */
-    where?: VehicleWhereInput
-  }
-
-  /**
-   * Vehicle upsert
-   */
-  export type VehicleUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    /**
-     * The filter to search for the Vehicle to update in case it exists.
-     */
-    where: VehicleWhereUniqueInput
-    /**
-     * In case the Vehicle found by the `where` argument doesn't exist, create a new Vehicle with this data.
-     */
-    create: XOR<VehicleCreateInput, VehicleUncheckedCreateInput>
-    /**
-     * In case the Vehicle was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<VehicleUpdateInput, VehicleUncheckedUpdateInput>
-  }
-
-  /**
-   * Vehicle delete
-   */
-  export type VehicleDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    /**
-     * Filter which Vehicle to delete.
-     */
-    where: VehicleWhereUniqueInput
-  }
-
-  /**
-   * Vehicle deleteMany
-   */
-  export type VehicleDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Vehicles to delete
-     */
-    where?: VehicleWhereInput
-  }
-
-  /**
-   * Vehicle.locations
-   */
-  export type Vehicle$locationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-    where?: LocationWhereInput
-    orderBy?: LocationOrderByWithRelationInput | LocationOrderByWithRelationInput[]
-    cursor?: LocationWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: LocationScalarFieldEnum | LocationScalarFieldEnum[]
-  }
-
-  /**
-   * Vehicle.routes
-   */
-  export type Vehicle$routesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Route
-     */
-    select?: RouteSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RouteInclude<ExtArgs> | null
-    where?: RouteWhereInput
-    orderBy?: RouteOrderByWithRelationInput | RouteOrderByWithRelationInput[]
-    cursor?: RouteWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: RouteScalarFieldEnum | RouteScalarFieldEnum[]
-  }
-
-  /**
-   * Vehicle without action
-   */
-  export type VehicleDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-  }
-
-
-  /**
-   * Model Location
-   */
-
-  export type AggregateLocation = {
-    _count: LocationCountAggregateOutputType | null
-    _avg: LocationAvgAggregateOutputType | null
-    _sum: LocationSumAggregateOutputType | null
-    _min: LocationMinAggregateOutputType | null
-    _max: LocationMaxAggregateOutputType | null
-  }
-
-  export type LocationAvgAggregateOutputType = {
-    latitude: number | null
-    longitude: number | null
-    accuracy: number | null
-    speed: number | null
-    heading: number | null
-  }
-
-  export type LocationSumAggregateOutputType = {
-    latitude: number | null
-    longitude: number | null
-    accuracy: number | null
-    speed: number | null
-    heading: number | null
-  }
-
-  export type LocationMinAggregateOutputType = {
-    id: string | null
-    vehicleId: string | null
-    userId: string | null
-    latitude: number | null
-    longitude: number | null
-    accuracy: number | null
-    speed: number | null
-    heading: number | null
-    timestamp: Date | null
-  }
-
-  export type LocationMaxAggregateOutputType = {
-    id: string | null
-    vehicleId: string | null
-    userId: string | null
-    latitude: number | null
-    longitude: number | null
-    accuracy: number | null
-    speed: number | null
-    heading: number | null
-    timestamp: Date | null
-  }
-
-  export type LocationCountAggregateOutputType = {
-    id: number
-    vehicleId: number
-    userId: number
-    latitude: number
-    longitude: number
-    accuracy: number
-    speed: number
-    heading: number
-    timestamp: number
-    _all: number
-  }
-
-
-  export type LocationAvgAggregateInputType = {
-    latitude?: true
-    longitude?: true
-    accuracy?: true
-    speed?: true
-    heading?: true
-  }
-
-  export type LocationSumAggregateInputType = {
-    latitude?: true
-    longitude?: true
-    accuracy?: true
-    speed?: true
-    heading?: true
-  }
-
-  export type LocationMinAggregateInputType = {
-    id?: true
-    vehicleId?: true
-    userId?: true
-    latitude?: true
-    longitude?: true
-    accuracy?: true
-    speed?: true
-    heading?: true
-    timestamp?: true
-  }
-
-  export type LocationMaxAggregateInputType = {
-    id?: true
-    vehicleId?: true
-    userId?: true
-    latitude?: true
-    longitude?: true
-    accuracy?: true
-    speed?: true
-    heading?: true
-    timestamp?: true
-  }
-
-  export type LocationCountAggregateInputType = {
-    id?: true
-    vehicleId?: true
-    userId?: true
-    latitude?: true
-    longitude?: true
-    accuracy?: true
-    speed?: true
-    heading?: true
-    timestamp?: true
-    _all?: true
-  }
-
-  export type LocationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Location to aggregate.
-     */
-    where?: LocationWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Locations to fetch.
-     */
-    orderBy?: LocationOrderByWithRelationInput | LocationOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: LocationWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Locations from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Locations.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned Locations
-    **/
-    _count?: true | LocationCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to average
-    **/
-    _avg?: LocationAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: LocationSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: LocationMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: LocationMaxAggregateInputType
-  }
-
-  export type GetLocationAggregateType<T extends LocationAggregateArgs> = {
-        [P in keyof T & keyof AggregateLocation]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateLocation[P]>
-      : GetScalarType<T[P], AggregateLocation[P]>
-  }
-
-
-
-
-  export type LocationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: LocationWhereInput
-    orderBy?: LocationOrderByWithAggregationInput | LocationOrderByWithAggregationInput[]
-    by: LocationScalarFieldEnum[] | LocationScalarFieldEnum
-    having?: LocationScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: LocationCountAggregateInputType | true
-    _avg?: LocationAvgAggregateInputType
-    _sum?: LocationSumAggregateInputType
-    _min?: LocationMinAggregateInputType
-    _max?: LocationMaxAggregateInputType
-  }
-
-  export type LocationGroupByOutputType = {
-    id: string
-    vehicleId: string | null
-    userId: string | null
-    latitude: number
-    longitude: number
-    accuracy: number | null
-    speed: number | null
-    heading: number | null
-    timestamp: Date
-    _count: LocationCountAggregateOutputType | null
-    _avg: LocationAvgAggregateOutputType | null
-    _sum: LocationSumAggregateOutputType | null
-    _min: LocationMinAggregateOutputType | null
-    _max: LocationMaxAggregateOutputType | null
-  }
-
-  type GetLocationGroupByPayload<T extends LocationGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<LocationGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof LocationGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], LocationGroupByOutputType[P]>
-            : GetScalarType<T[P], LocationGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type LocationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    vehicleId?: boolean
-    userId?: boolean
-    latitude?: boolean
-    longitude?: boolean
-    accuracy?: boolean
-    speed?: boolean
-    heading?: boolean
-    timestamp?: boolean
-    vehicle?: boolean | Location$vehicleArgs<ExtArgs>
-    user?: boolean | Location$userArgs<ExtArgs>
-  }, ExtArgs["result"]["location"]>
-
-  export type LocationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    vehicleId?: boolean
-    userId?: boolean
-    latitude?: boolean
-    longitude?: boolean
-    accuracy?: boolean
-    speed?: boolean
-    heading?: boolean
-    timestamp?: boolean
-    vehicle?: boolean | Location$vehicleArgs<ExtArgs>
-    user?: boolean | Location$userArgs<ExtArgs>
-  }, ExtArgs["result"]["location"]>
-
-  export type LocationSelectScalar = {
-    id?: boolean
-    vehicleId?: boolean
-    userId?: boolean
-    latitude?: boolean
-    longitude?: boolean
-    accuracy?: boolean
-    speed?: boolean
-    heading?: boolean
-    timestamp?: boolean
-  }
-
-  export type LocationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    vehicle?: boolean | Location$vehicleArgs<ExtArgs>
-    user?: boolean | Location$userArgs<ExtArgs>
-  }
-  export type LocationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    vehicle?: boolean | Location$vehicleArgs<ExtArgs>
-    user?: boolean | Location$userArgs<ExtArgs>
-  }
-
-  export type $LocationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "Location"
-    objects: {
-      vehicle: Prisma.$VehiclePayload<ExtArgs> | null
-      user: Prisma.$UserPayload<ExtArgs> | null
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      id: string
-      vehicleId: string | null
-      userId: string | null
-      latitude: number
-      longitude: number
-      accuracy: number | null
-      speed: number | null
-      heading: number | null
-      timestamp: Date
-    }, ExtArgs["result"]["location"]>
-    composites: {}
-  }
-
-  type LocationGetPayload<S extends boolean | null | undefined | LocationDefaultArgs> = $Result.GetResult<Prisma.$LocationPayload, S>
-
-  type LocationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
-    Omit<LocationFindManyArgs, 'select' | 'include' | 'distinct'> & {
-      select?: LocationCountAggregateInputType | true
-    }
-
-  export interface LocationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Location'], meta: { name: 'Location' } }
-    /**
-     * Find zero or one Location that matches the filter.
-     * @param {LocationFindUniqueArgs} args - Arguments to find a Location
-     * @example
-     * // Get one Location
-     * const location = await prisma.location.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends LocationFindUniqueArgs>(args: SelectSubset<T, LocationFindUniqueArgs<ExtArgs>>): Prisma__LocationClient<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
-
-    /**
-     * Find one Location that matches the filter or throw an error with `error.code='P2025'` 
-     * if no matches were found.
-     * @param {LocationFindUniqueOrThrowArgs} args - Arguments to find a Location
-     * @example
-     * // Get one Location
-     * const location = await prisma.location.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends LocationFindUniqueOrThrowArgs>(args: SelectSubset<T, LocationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__LocationClient<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
-
-    /**
-     * Find the first Location that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {LocationFindFirstArgs} args - Arguments to find a Location
-     * @example
-     * // Get one Location
-     * const location = await prisma.location.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends LocationFindFirstArgs>(args?: SelectSubset<T, LocationFindFirstArgs<ExtArgs>>): Prisma__LocationClient<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
-
-    /**
-     * Find the first Location that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {LocationFindFirstOrThrowArgs} args - Arguments to find a Location
-     * @example
-     * // Get one Location
-     * const location = await prisma.location.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends LocationFindFirstOrThrowArgs>(args?: SelectSubset<T, LocationFindFirstOrThrowArgs<ExtArgs>>): Prisma__LocationClient<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
-
-    /**
-     * Find zero or more Locations that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {LocationFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all Locations
-     * const locations = await prisma.location.findMany()
-     * 
-     * // Get first 10 Locations
-     * const locations = await prisma.location.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const locationWithIdOnly = await prisma.location.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends LocationFindManyArgs>(args?: SelectSubset<T, LocationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findMany">>
-
-    /**
-     * Create a Location.
-     * @param {LocationCreateArgs} args - Arguments to create a Location.
-     * @example
-     * // Create one Location
-     * const Location = await prisma.location.create({
-     *   data: {
-     *     // ... data to create a Location
-     *   }
-     * })
-     * 
-     */
-    create<T extends LocationCreateArgs>(args: SelectSubset<T, LocationCreateArgs<ExtArgs>>): Prisma__LocationClient<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "create">, never, ExtArgs>
-
-    /**
-     * Create many Locations.
-     * @param {LocationCreateManyArgs} args - Arguments to create many Locations.
-     * @example
-     * // Create many Locations
-     * const location = await prisma.location.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends LocationCreateManyArgs>(args?: SelectSubset<T, LocationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many Locations and returns the data saved in the database.
-     * @param {LocationCreateManyAndReturnArgs} args - Arguments to create many Locations.
-     * @example
-     * // Create many Locations
-     * const location = await prisma.location.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many Locations and only return the `id`
-     * const locationWithIdOnly = await prisma.location.createManyAndReturn({ 
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends LocationCreateManyAndReturnArgs>(args?: SelectSubset<T, LocationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "createManyAndReturn">>
-
-    /**
-     * Delete a Location.
-     * @param {LocationDeleteArgs} args - Arguments to delete one Location.
-     * @example
-     * // Delete one Location
-     * const Location = await prisma.location.delete({
-     *   where: {
-     *     // ... filter to delete one Location
-     *   }
-     * })
-     * 
-     */
-    delete<T extends LocationDeleteArgs>(args: SelectSubset<T, LocationDeleteArgs<ExtArgs>>): Prisma__LocationClient<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "delete">, never, ExtArgs>
-
-    /**
-     * Update one Location.
-     * @param {LocationUpdateArgs} args - Arguments to update one Location.
-     * @example
-     * // Update one Location
-     * const location = await prisma.location.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends LocationUpdateArgs>(args: SelectSubset<T, LocationUpdateArgs<ExtArgs>>): Prisma__LocationClient<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "update">, never, ExtArgs>
-
-    /**
-     * Delete zero or more Locations.
-     * @param {LocationDeleteManyArgs} args - Arguments to filter Locations to delete.
-     * @example
-     * // Delete a few Locations
-     * const { count } = await prisma.location.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends LocationDeleteManyArgs>(args?: SelectSubset<T, LocationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Locations.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {LocationUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many Locations
-     * const location = await prisma.location.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends LocationUpdateManyArgs>(args: SelectSubset<T, LocationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create or update one Location.
-     * @param {LocationUpsertArgs} args - Arguments to update or create a Location.
-     * @example
-     * // Update or create a Location
-     * const location = await prisma.location.upsert({
-     *   create: {
-     *     // ... data to create a Location
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the Location we want to update
-     *   }
-     * })
-     */
-    upsert<T extends LocationUpsertArgs>(args: SelectSubset<T, LocationUpsertArgs<ExtArgs>>): Prisma__LocationClient<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
-
-
-    /**
-     * Count the number of Locations.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {LocationCountArgs} args - Arguments to filter Locations to count.
-     * @example
-     * // Count the number of Locations
-     * const count = await prisma.location.count({
-     *   where: {
-     *     // ... the filter for the Locations we want to count
-     *   }
-     * })
-    **/
-    count<T extends LocationCountArgs>(
-      args?: Subset<T, LocationCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], LocationCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a Location.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {LocationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends LocationAggregateArgs>(args: Subset<T, LocationAggregateArgs>): Prisma.PrismaPromise<GetLocationAggregateType<T>>
-
-    /**
-     * Group by Location.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {LocationGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends LocationGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: LocationGroupByArgs['orderBy'] }
-        : { orderBy?: LocationGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, LocationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetLocationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the Location model
-   */
-  readonly fields: LocationFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for Location.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__LocationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    vehicle<T extends Location$vehicleArgs<ExtArgs> = {}>(args?: Subset<T, Location$vehicleArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
-    user<T extends Location$userArgs<ExtArgs> = {}>(args?: Subset<T, Location$userArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the Location model
-   */ 
-  interface LocationFieldRefs {
-    readonly id: FieldRef<"Location", 'String'>
-    readonly vehicleId: FieldRef<"Location", 'String'>
-    readonly userId: FieldRef<"Location", 'String'>
-    readonly latitude: FieldRef<"Location", 'Float'>
-    readonly longitude: FieldRef<"Location", 'Float'>
-    readonly accuracy: FieldRef<"Location", 'Float'>
-    readonly speed: FieldRef<"Location", 'Float'>
-    readonly heading: FieldRef<"Location", 'Float'>
-    readonly timestamp: FieldRef<"Location", 'DateTime'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * Location findUnique
-   */
-  export type LocationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-    /**
-     * Filter, which Location to fetch.
-     */
-    where: LocationWhereUniqueInput
-  }
-
-  /**
-   * Location findUniqueOrThrow
-   */
-  export type LocationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-    /**
-     * Filter, which Location to fetch.
-     */
-    where: LocationWhereUniqueInput
-  }
-
-  /**
-   * Location findFirst
-   */
-  export type LocationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-    /**
-     * Filter, which Location to fetch.
-     */
-    where?: LocationWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Locations to fetch.
-     */
-    orderBy?: LocationOrderByWithRelationInput | LocationOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Locations.
-     */
-    cursor?: LocationWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Locations from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Locations.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Locations.
-     */
-    distinct?: LocationScalarFieldEnum | LocationScalarFieldEnum[]
-  }
-
-  /**
-   * Location findFirstOrThrow
-   */
-  export type LocationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-    /**
-     * Filter, which Location to fetch.
-     */
-    where?: LocationWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Locations to fetch.
-     */
-    orderBy?: LocationOrderByWithRelationInput | LocationOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Locations.
-     */
-    cursor?: LocationWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Locations from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Locations.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Locations.
-     */
-    distinct?: LocationScalarFieldEnum | LocationScalarFieldEnum[]
-  }
-
-  /**
-   * Location findMany
-   */
-  export type LocationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-    /**
-     * Filter, which Locations to fetch.
-     */
-    where?: LocationWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Locations to fetch.
-     */
-    orderBy?: LocationOrderByWithRelationInput | LocationOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing Locations.
-     */
-    cursor?: LocationWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Locations from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Locations.
-     */
-    skip?: number
-    distinct?: LocationScalarFieldEnum | LocationScalarFieldEnum[]
-  }
-
-  /**
-   * Location create
-   */
-  export type LocationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-    /**
-     * The data needed to create a Location.
-     */
-    data: XOR<LocationCreateInput, LocationUncheckedCreateInput>
-  }
-
-  /**
-   * Location createMany
-   */
-  export type LocationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many Locations.
-     */
-    data: LocationCreateManyInput | LocationCreateManyInput[]
-    skipDuplicates?: boolean
-  }
-
-  /**
-   * Location createManyAndReturn
-   */
-  export type LocationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * The data used to create many Locations.
-     */
-    data: LocationCreateManyInput | LocationCreateManyInput[]
-    skipDuplicates?: boolean
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationIncludeCreateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * Location update
-   */
-  export type LocationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-    /**
-     * The data needed to update a Location.
-     */
-    data: XOR<LocationUpdateInput, LocationUncheckedUpdateInput>
-    /**
-     * Choose, which Location to update.
-     */
-    where: LocationWhereUniqueInput
-  }
-
-  /**
-   * Location updateMany
-   */
-  export type LocationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update Locations.
-     */
-    data: XOR<LocationUpdateManyMutationInput, LocationUncheckedUpdateManyInput>
-    /**
-     * Filter which Locations to update
-     */
-    where?: LocationWhereInput
-  }
-
-  /**
-   * Location upsert
-   */
-  export type LocationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-    /**
-     * The filter to search for the Location to update in case it exists.
-     */
-    where: LocationWhereUniqueInput
-    /**
-     * In case the Location found by the `where` argument doesn't exist, create a new Location with this data.
-     */
-    create: XOR<LocationCreateInput, LocationUncheckedCreateInput>
-    /**
-     * In case the Location was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<LocationUpdateInput, LocationUncheckedUpdateInput>
-  }
-
-  /**
-   * Location delete
-   */
-  export type LocationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-    /**
-     * Filter which Location to delete.
-     */
-    where: LocationWhereUniqueInput
-  }
-
-  /**
-   * Location deleteMany
-   */
-  export type LocationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Locations to delete
-     */
-    where?: LocationWhereInput
-  }
-
-  /**
-   * Location.vehicle
-   */
-  export type Location$vehicleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    where?: VehicleWhereInput
-  }
-
-  /**
-   * Location.user
-   */
-  export type Location$userArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the User
-     */
-    select?: UserSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UserInclude<ExtArgs> | null
-    where?: UserWhereInput
-  }
-
-  /**
-   * Location without action
-   */
-  export type LocationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Location
-     */
-    select?: LocationSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: LocationInclude<ExtArgs> | null
-  }
-
-
-  /**
    * Model Route
    */
 
@@ -12614,7 +10250,6 @@ export namespace Prisma {
 
   export type RouteMinAggregateOutputType = {
     id: string | null
-    vehicleId: string | null
     userId: string | null
     name: string | null
     startLat: number | null
@@ -12633,7 +10268,6 @@ export namespace Prisma {
 
   export type RouteMaxAggregateOutputType = {
     id: string | null
-    vehicleId: string | null
     userId: string | null
     name: string | null
     startLat: number | null
@@ -12652,7 +10286,6 @@ export namespace Prisma {
 
   export type RouteCountAggregateOutputType = {
     id: number
-    vehicleId: number
     userId: number
     name: number
     startLat: number
@@ -12692,7 +10325,6 @@ export namespace Prisma {
 
   export type RouteMinAggregateInputType = {
     id?: true
-    vehicleId?: true
     userId?: true
     name?: true
     startLat?: true
@@ -12711,7 +10343,6 @@ export namespace Prisma {
 
   export type RouteMaxAggregateInputType = {
     id?: true
-    vehicleId?: true
     userId?: true
     name?: true
     startLat?: true
@@ -12730,7 +10361,6 @@ export namespace Prisma {
 
   export type RouteCountAggregateInputType = {
     id?: true
-    vehicleId?: true
     userId?: true
     name?: true
     startLat?: true
@@ -12837,7 +10467,6 @@ export namespace Prisma {
 
   export type RouteGroupByOutputType = {
     id: string
-    vehicleId: string | null
     userId: string
     name: string | null
     startLat: number
@@ -12876,7 +10505,6 @@ export namespace Prisma {
 
   export type RouteSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    vehicleId?: boolean
     userId?: boolean
     name?: boolean
     startLat?: boolean
@@ -12892,13 +10520,11 @@ export namespace Prisma {
     completedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    vehicle?: boolean | Route$vehicleArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["route"]>
 
   export type RouteSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    vehicleId?: boolean
     userId?: boolean
     name?: boolean
     startLat?: boolean
@@ -12914,13 +10540,11 @@ export namespace Prisma {
     completedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    vehicle?: boolean | Route$vehicleArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["route"]>
 
   export type RouteSelectScalar = {
     id?: boolean
-    vehicleId?: boolean
     userId?: boolean
     name?: boolean
     startLat?: boolean
@@ -12939,23 +10563,19 @@ export namespace Prisma {
   }
 
   export type RouteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    vehicle?: boolean | Route$vehicleArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
   export type RouteIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    vehicle?: boolean | Route$vehicleArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
 
   export type $RoutePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Route"
     objects: {
-      vehicle: Prisma.$VehiclePayload<ExtArgs> | null
       user: Prisma.$UserPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
-      vehicleId: string | null
       userId: string
       name: string | null
       startLat: number
@@ -13335,7 +10955,6 @@ export namespace Prisma {
    */
   export interface Prisma__RouteClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    vehicle<T extends Route$vehicleArgs<ExtArgs> = {}>(args?: Subset<T, Route$vehicleArgs<ExtArgs>>): Prisma__VehicleClient<$Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -13367,7 +10986,6 @@ export namespace Prisma {
    */ 
   interface RouteFieldRefs {
     readonly id: FieldRef<"Route", 'String'>
-    readonly vehicleId: FieldRef<"Route", 'String'>
     readonly userId: FieldRef<"Route", 'String'>
     readonly name: FieldRef<"Route", 'String'>
     readonly startLat: FieldRef<"Route", 'Float'>
@@ -13698,21 +11316,6 @@ export namespace Prisma {
      * Filter which Routes to delete
      */
     where?: RouteWhereInput
-  }
-
-  /**
-   * Route.vehicle
-   */
-  export type Route$vehicleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Vehicle
-     */
-    select?: VehicleSelect<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: VehicleInclude<ExtArgs> | null
-    where?: VehicleWhereInput
   }
 
   /**
@@ -28437,38 +26040,8 @@ export namespace Prisma {
   export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
 
 
-  export const VehicleScalarFieldEnum: {
-    id: 'id',
-    name: 'name',
-    licensePlate: 'licensePlate',
-    type: 'type',
-    status: 'status',
-    userId: 'userId',
-    createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
-  };
-
-  export type VehicleScalarFieldEnum = (typeof VehicleScalarFieldEnum)[keyof typeof VehicleScalarFieldEnum]
-
-
-  export const LocationScalarFieldEnum: {
-    id: 'id',
-    vehicleId: 'vehicleId',
-    userId: 'userId',
-    latitude: 'latitude',
-    longitude: 'longitude',
-    accuracy: 'accuracy',
-    speed: 'speed',
-    heading: 'heading',
-    timestamp: 'timestamp'
-  };
-
-  export type LocationScalarFieldEnum = (typeof LocationScalarFieldEnum)[keyof typeof LocationScalarFieldEnum]
-
-
   export const RouteScalarFieldEnum: {
     id: 'id',
-    vehicleId: 'vehicleId',
     userId: 'userId',
     name: 'name',
     startLat: 'startLat',
@@ -28886,8 +26459,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"User"> | Date | string
     otpVerifications?: OTPVerificationListRelationFilter
     sessions?: SessionListRelationFilter
-    vehicles?: VehicleListRelationFilter
-    locations?: LocationListRelationFilter
     routes?: RouteListRelationFilter
     places?: PlaceListRelationFilter
     placeReviews?: PlaceReviewListRelationFilter
@@ -28922,8 +26493,6 @@ export namespace Prisma {
     updatedAt?: SortOrder
     otpVerifications?: OTPVerificationOrderByRelationAggregateInput
     sessions?: SessionOrderByRelationAggregateInput
-    vehicles?: VehicleOrderByRelationAggregateInput
-    locations?: LocationOrderByRelationAggregateInput
     routes?: RouteOrderByRelationAggregateInput
     places?: PlaceOrderByRelationAggregateInput
     placeReviews?: PlaceReviewOrderByRelationAggregateInput
@@ -28961,8 +26530,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"User"> | Date | string
     otpVerifications?: OTPVerificationListRelationFilter
     sessions?: SessionListRelationFilter
-    vehicles?: VehicleListRelationFilter
-    locations?: LocationListRelationFilter
     routes?: RouteListRelationFilter
     places?: PlaceListRelationFilter
     placeReviews?: PlaceReviewListRelationFilter
@@ -29447,168 +27014,11 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Session"> | Date | string
   }
 
-  export type VehicleWhereInput = {
-    AND?: VehicleWhereInput | VehicleWhereInput[]
-    OR?: VehicleWhereInput[]
-    NOT?: VehicleWhereInput | VehicleWhereInput[]
-    id?: StringFilter<"Vehicle"> | string
-    name?: StringFilter<"Vehicle"> | string
-    licensePlate?: StringNullableFilter<"Vehicle"> | string | null
-    type?: StringFilter<"Vehicle"> | string
-    status?: StringFilter<"Vehicle"> | string
-    userId?: StringFilter<"Vehicle"> | string
-    createdAt?: DateTimeFilter<"Vehicle"> | Date | string
-    updatedAt?: DateTimeFilter<"Vehicle"> | Date | string
-    user?: XOR<UserRelationFilter, UserWhereInput>
-    locations?: LocationListRelationFilter
-    routes?: RouteListRelationFilter
-  }
-
-  export type VehicleOrderByWithRelationInput = {
-    id?: SortOrder
-    name?: SortOrder
-    licensePlate?: SortOrderInput | SortOrder
-    type?: SortOrder
-    status?: SortOrder
-    userId?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    user?: UserOrderByWithRelationInput
-    locations?: LocationOrderByRelationAggregateInput
-    routes?: RouteOrderByRelationAggregateInput
-  }
-
-  export type VehicleWhereUniqueInput = Prisma.AtLeast<{
-    id?: string
-    licensePlate?: string
-    AND?: VehicleWhereInput | VehicleWhereInput[]
-    OR?: VehicleWhereInput[]
-    NOT?: VehicleWhereInput | VehicleWhereInput[]
-    name?: StringFilter<"Vehicle"> | string
-    type?: StringFilter<"Vehicle"> | string
-    status?: StringFilter<"Vehicle"> | string
-    userId?: StringFilter<"Vehicle"> | string
-    createdAt?: DateTimeFilter<"Vehicle"> | Date | string
-    updatedAt?: DateTimeFilter<"Vehicle"> | Date | string
-    user?: XOR<UserRelationFilter, UserWhereInput>
-    locations?: LocationListRelationFilter
-    routes?: RouteListRelationFilter
-  }, "id" | "licensePlate">
-
-  export type VehicleOrderByWithAggregationInput = {
-    id?: SortOrder
-    name?: SortOrder
-    licensePlate?: SortOrderInput | SortOrder
-    type?: SortOrder
-    status?: SortOrder
-    userId?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    _count?: VehicleCountOrderByAggregateInput
-    _max?: VehicleMaxOrderByAggregateInput
-    _min?: VehicleMinOrderByAggregateInput
-  }
-
-  export type VehicleScalarWhereWithAggregatesInput = {
-    AND?: VehicleScalarWhereWithAggregatesInput | VehicleScalarWhereWithAggregatesInput[]
-    OR?: VehicleScalarWhereWithAggregatesInput[]
-    NOT?: VehicleScalarWhereWithAggregatesInput | VehicleScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<"Vehicle"> | string
-    name?: StringWithAggregatesFilter<"Vehicle"> | string
-    licensePlate?: StringNullableWithAggregatesFilter<"Vehicle"> | string | null
-    type?: StringWithAggregatesFilter<"Vehicle"> | string
-    status?: StringWithAggregatesFilter<"Vehicle"> | string
-    userId?: StringWithAggregatesFilter<"Vehicle"> | string
-    createdAt?: DateTimeWithAggregatesFilter<"Vehicle"> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<"Vehicle"> | Date | string
-  }
-
-  export type LocationWhereInput = {
-    AND?: LocationWhereInput | LocationWhereInput[]
-    OR?: LocationWhereInput[]
-    NOT?: LocationWhereInput | LocationWhereInput[]
-    id?: StringFilter<"Location"> | string
-    vehicleId?: StringNullableFilter<"Location"> | string | null
-    userId?: StringNullableFilter<"Location"> | string | null
-    latitude?: FloatFilter<"Location"> | number
-    longitude?: FloatFilter<"Location"> | number
-    accuracy?: FloatNullableFilter<"Location"> | number | null
-    speed?: FloatNullableFilter<"Location"> | number | null
-    heading?: FloatNullableFilter<"Location"> | number | null
-    timestamp?: DateTimeFilter<"Location"> | Date | string
-    vehicle?: XOR<VehicleNullableRelationFilter, VehicleWhereInput> | null
-    user?: XOR<UserNullableRelationFilter, UserWhereInput> | null
-  }
-
-  export type LocationOrderByWithRelationInput = {
-    id?: SortOrder
-    vehicleId?: SortOrderInput | SortOrder
-    userId?: SortOrderInput | SortOrder
-    latitude?: SortOrder
-    longitude?: SortOrder
-    accuracy?: SortOrderInput | SortOrder
-    speed?: SortOrderInput | SortOrder
-    heading?: SortOrderInput | SortOrder
-    timestamp?: SortOrder
-    vehicle?: VehicleOrderByWithRelationInput
-    user?: UserOrderByWithRelationInput
-  }
-
-  export type LocationWhereUniqueInput = Prisma.AtLeast<{
-    id?: string
-    AND?: LocationWhereInput | LocationWhereInput[]
-    OR?: LocationWhereInput[]
-    NOT?: LocationWhereInput | LocationWhereInput[]
-    vehicleId?: StringNullableFilter<"Location"> | string | null
-    userId?: StringNullableFilter<"Location"> | string | null
-    latitude?: FloatFilter<"Location"> | number
-    longitude?: FloatFilter<"Location"> | number
-    accuracy?: FloatNullableFilter<"Location"> | number | null
-    speed?: FloatNullableFilter<"Location"> | number | null
-    heading?: FloatNullableFilter<"Location"> | number | null
-    timestamp?: DateTimeFilter<"Location"> | Date | string
-    vehicle?: XOR<VehicleNullableRelationFilter, VehicleWhereInput> | null
-    user?: XOR<UserNullableRelationFilter, UserWhereInput> | null
-  }, "id">
-
-  export type LocationOrderByWithAggregationInput = {
-    id?: SortOrder
-    vehicleId?: SortOrderInput | SortOrder
-    userId?: SortOrderInput | SortOrder
-    latitude?: SortOrder
-    longitude?: SortOrder
-    accuracy?: SortOrderInput | SortOrder
-    speed?: SortOrderInput | SortOrder
-    heading?: SortOrderInput | SortOrder
-    timestamp?: SortOrder
-    _count?: LocationCountOrderByAggregateInput
-    _avg?: LocationAvgOrderByAggregateInput
-    _max?: LocationMaxOrderByAggregateInput
-    _min?: LocationMinOrderByAggregateInput
-    _sum?: LocationSumOrderByAggregateInput
-  }
-
-  export type LocationScalarWhereWithAggregatesInput = {
-    AND?: LocationScalarWhereWithAggregatesInput | LocationScalarWhereWithAggregatesInput[]
-    OR?: LocationScalarWhereWithAggregatesInput[]
-    NOT?: LocationScalarWhereWithAggregatesInput | LocationScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<"Location"> | string
-    vehicleId?: StringNullableWithAggregatesFilter<"Location"> | string | null
-    userId?: StringNullableWithAggregatesFilter<"Location"> | string | null
-    latitude?: FloatWithAggregatesFilter<"Location"> | number
-    longitude?: FloatWithAggregatesFilter<"Location"> | number
-    accuracy?: FloatNullableWithAggregatesFilter<"Location"> | number | null
-    speed?: FloatNullableWithAggregatesFilter<"Location"> | number | null
-    heading?: FloatNullableWithAggregatesFilter<"Location"> | number | null
-    timestamp?: DateTimeWithAggregatesFilter<"Location"> | Date | string
-  }
-
   export type RouteWhereInput = {
     AND?: RouteWhereInput | RouteWhereInput[]
     OR?: RouteWhereInput[]
     NOT?: RouteWhereInput | RouteWhereInput[]
     id?: StringFilter<"Route"> | string
-    vehicleId?: StringNullableFilter<"Route"> | string | null
     userId?: StringFilter<"Route"> | string
     name?: StringNullableFilter<"Route"> | string | null
     startLat?: FloatFilter<"Route"> | number
@@ -29624,13 +27034,11 @@ export namespace Prisma {
     completedAt?: DateTimeNullableFilter<"Route"> | Date | string | null
     createdAt?: DateTimeFilter<"Route"> | Date | string
     updatedAt?: DateTimeFilter<"Route"> | Date | string
-    vehicle?: XOR<VehicleNullableRelationFilter, VehicleWhereInput> | null
     user?: XOR<UserRelationFilter, UserWhereInput>
   }
 
   export type RouteOrderByWithRelationInput = {
     id?: SortOrder
-    vehicleId?: SortOrderInput | SortOrder
     userId?: SortOrder
     name?: SortOrderInput | SortOrder
     startLat?: SortOrder
@@ -29646,7 +27054,6 @@ export namespace Prisma {
     completedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    vehicle?: VehicleOrderByWithRelationInput
     user?: UserOrderByWithRelationInput
   }
 
@@ -29655,7 +27062,6 @@ export namespace Prisma {
     AND?: RouteWhereInput | RouteWhereInput[]
     OR?: RouteWhereInput[]
     NOT?: RouteWhereInput | RouteWhereInput[]
-    vehicleId?: StringNullableFilter<"Route"> | string | null
     userId?: StringFilter<"Route"> | string
     name?: StringNullableFilter<"Route"> | string | null
     startLat?: FloatFilter<"Route"> | number
@@ -29671,13 +27077,11 @@ export namespace Prisma {
     completedAt?: DateTimeNullableFilter<"Route"> | Date | string | null
     createdAt?: DateTimeFilter<"Route"> | Date | string
     updatedAt?: DateTimeFilter<"Route"> | Date | string
-    vehicle?: XOR<VehicleNullableRelationFilter, VehicleWhereInput> | null
     user?: XOR<UserRelationFilter, UserWhereInput>
   }, "id">
 
   export type RouteOrderByWithAggregationInput = {
     id?: SortOrder
-    vehicleId?: SortOrderInput | SortOrder
     userId?: SortOrder
     name?: SortOrderInput | SortOrder
     startLat?: SortOrder
@@ -29705,7 +27109,6 @@ export namespace Prisma {
     OR?: RouteScalarWhereWithAggregatesInput[]
     NOT?: RouteScalarWhereWithAggregatesInput | RouteScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Route"> | string
-    vehicleId?: StringNullableWithAggregatesFilter<"Route"> | string | null
     userId?: StringWithAggregatesFilter<"Route"> | string
     name?: StringNullableWithAggregatesFilter<"Route"> | string | null
     startLat?: FloatWithAggregatesFilter<"Route"> | number
@@ -31075,8 +28478,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -31111,8 +28512,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -31147,8 +28546,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -31183,8 +28580,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -31716,172 +29111,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type VehicleCreateInput = {
-    id?: string
-    name: string
-    licensePlate?: string | null
-    type: string
-    status?: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    user: UserCreateNestedOneWithoutVehiclesInput
-    locations?: LocationCreateNestedManyWithoutVehicleInput
-    routes?: RouteCreateNestedManyWithoutVehicleInput
-  }
-
-  export type VehicleUncheckedCreateInput = {
-    id?: string
-    name: string
-    licensePlate?: string | null
-    type: string
-    status?: string
-    userId: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    locations?: LocationUncheckedCreateNestedManyWithoutVehicleInput
-    routes?: RouteUncheckedCreateNestedManyWithoutVehicleInput
-  }
-
-  export type VehicleUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    licensePlate?: NullableStringFieldUpdateOperationsInput | string | null
-    type?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    user?: UserUpdateOneRequiredWithoutVehiclesNestedInput
-    locations?: LocationUpdateManyWithoutVehicleNestedInput
-    routes?: RouteUpdateManyWithoutVehicleNestedInput
-  }
-
-  export type VehicleUncheckedUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    licensePlate?: NullableStringFieldUpdateOperationsInput | string | null
-    type?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    locations?: LocationUncheckedUpdateManyWithoutVehicleNestedInput
-    routes?: RouteUncheckedUpdateManyWithoutVehicleNestedInput
-  }
-
-  export type VehicleCreateManyInput = {
-    id?: string
-    name: string
-    licensePlate?: string | null
-    type: string
-    status?: string
-    userId: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type VehicleUpdateManyMutationInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    licensePlate?: NullableStringFieldUpdateOperationsInput | string | null
-    type?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type VehicleUncheckedUpdateManyInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    licensePlate?: NullableStringFieldUpdateOperationsInput | string | null
-    type?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type LocationCreateInput = {
-    id?: string
-    latitude: number
-    longitude: number
-    accuracy?: number | null
-    speed?: number | null
-    heading?: number | null
-    timestamp?: Date | string
-    vehicle?: VehicleCreateNestedOneWithoutLocationsInput
-    user?: UserCreateNestedOneWithoutLocationsInput
-  }
-
-  export type LocationUncheckedCreateInput = {
-    id?: string
-    vehicleId?: string | null
-    userId?: string | null
-    latitude: number
-    longitude: number
-    accuracy?: number | null
-    speed?: number | null
-    heading?: number | null
-    timestamp?: Date | string
-  }
-
-  export type LocationUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    latitude?: FloatFieldUpdateOperationsInput | number
-    longitude?: FloatFieldUpdateOperationsInput | number
-    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
-    speed?: NullableFloatFieldUpdateOperationsInput | number | null
-    heading?: NullableFloatFieldUpdateOperationsInput | number | null
-    timestamp?: DateTimeFieldUpdateOperationsInput | Date | string
-    vehicle?: VehicleUpdateOneWithoutLocationsNestedInput
-    user?: UserUpdateOneWithoutLocationsNestedInput
-  }
-
-  export type LocationUncheckedUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
-    userId?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: FloatFieldUpdateOperationsInput | number
-    longitude?: FloatFieldUpdateOperationsInput | number
-    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
-    speed?: NullableFloatFieldUpdateOperationsInput | number | null
-    heading?: NullableFloatFieldUpdateOperationsInput | number | null
-    timestamp?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type LocationCreateManyInput = {
-    id?: string
-    vehicleId?: string | null
-    userId?: string | null
-    latitude: number
-    longitude: number
-    accuracy?: number | null
-    speed?: number | null
-    heading?: number | null
-    timestamp?: Date | string
-  }
-
-  export type LocationUpdateManyMutationInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    latitude?: FloatFieldUpdateOperationsInput | number
-    longitude?: FloatFieldUpdateOperationsInput | number
-    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
-    speed?: NullableFloatFieldUpdateOperationsInput | number | null
-    heading?: NullableFloatFieldUpdateOperationsInput | number | null
-    timestamp?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type LocationUncheckedUpdateManyInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
-    userId?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: FloatFieldUpdateOperationsInput | number
-    longitude?: FloatFieldUpdateOperationsInput | number
-    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
-    speed?: NullableFloatFieldUpdateOperationsInput | number | null
-    heading?: NullableFloatFieldUpdateOperationsInput | number | null
-    timestamp?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
   export type RouteCreateInput = {
     id?: string
     name?: string | null
@@ -31898,13 +29127,11 @@ export namespace Prisma {
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    vehicle?: VehicleCreateNestedOneWithoutRoutesInput
     user: UserCreateNestedOneWithoutRoutesInput
   }
 
   export type RouteUncheckedCreateInput = {
     id?: string
-    vehicleId?: string | null
     userId: string
     name?: string | null
     startLat: number
@@ -31938,13 +29165,11 @@ export namespace Prisma {
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    vehicle?: VehicleUpdateOneWithoutRoutesNestedInput
     user?: UserUpdateOneRequiredWithoutRoutesNestedInput
   }
 
   export type RouteUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
     userId?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     startLat?: FloatFieldUpdateOperationsInput | number
@@ -31964,7 +29189,6 @@ export namespace Prisma {
 
   export type RouteCreateManyInput = {
     id?: string
-    vehicleId?: string | null
     userId: string
     name?: string | null
     startLat: number
@@ -32002,7 +29226,6 @@ export namespace Prisma {
 
   export type RouteUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
-    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
     userId?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     startLat?: FloatFieldUpdateOperationsInput | number
@@ -33609,18 +30832,6 @@ export namespace Prisma {
     none?: SessionWhereInput
   }
 
-  export type VehicleListRelationFilter = {
-    every?: VehicleWhereInput
-    some?: VehicleWhereInput
-    none?: VehicleWhereInput
-  }
-
-  export type LocationListRelationFilter = {
-    every?: LocationWhereInput
-    some?: LocationWhereInput
-    none?: LocationWhereInput
-  }
-
   export type RouteListRelationFilter = {
     every?: RouteWhereInput
     some?: RouteWhereInput
@@ -33720,14 +30931,6 @@ export namespace Prisma {
   }
 
   export type SessionOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type VehicleOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type LocationOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -34201,39 +31404,6 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
-  export type VehicleCountOrderByAggregateInput = {
-    id?: SortOrder
-    name?: SortOrder
-    licensePlate?: SortOrder
-    type?: SortOrder
-    status?: SortOrder
-    userId?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type VehicleMaxOrderByAggregateInput = {
-    id?: SortOrder
-    name?: SortOrder
-    licensePlate?: SortOrder
-    type?: SortOrder
-    status?: SortOrder
-    userId?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type VehicleMinOrderByAggregateInput = {
-    id?: SortOrder
-    name?: SortOrder
-    licensePlate?: SortOrder
-    type?: SortOrder
-    status?: SortOrder
-    userId?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
   export type FloatFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel>
     in?: number[] | ListFloatFieldRefInput<$PrismaModel>
@@ -34256,61 +31426,77 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
-  export type VehicleNullableRelationFilter = {
-    is?: VehicleWhereInput | null
-    isNot?: VehicleWhereInput | null
-  }
-
-  export type LocationCountOrderByAggregateInput = {
+  export type RouteCountOrderByAggregateInput = {
     id?: SortOrder
-    vehicleId?: SortOrder
     userId?: SortOrder
-    latitude?: SortOrder
-    longitude?: SortOrder
-    accuracy?: SortOrder
-    speed?: SortOrder
-    heading?: SortOrder
-    timestamp?: SortOrder
+    name?: SortOrder
+    startLat?: SortOrder
+    startLng?: SortOrder
+    endLat?: SortOrder
+    endLng?: SortOrder
+    waypoints?: SortOrder
+    distance?: SortOrder
+    duration?: SortOrder
+    polyline?: SortOrder
+    status?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
-  export type LocationAvgOrderByAggregateInput = {
-    latitude?: SortOrder
-    longitude?: SortOrder
-    accuracy?: SortOrder
-    speed?: SortOrder
-    heading?: SortOrder
+  export type RouteAvgOrderByAggregateInput = {
+    startLat?: SortOrder
+    startLng?: SortOrder
+    endLat?: SortOrder
+    endLng?: SortOrder
+    distance?: SortOrder
+    duration?: SortOrder
   }
 
-  export type LocationMaxOrderByAggregateInput = {
+  export type RouteMaxOrderByAggregateInput = {
     id?: SortOrder
-    vehicleId?: SortOrder
     userId?: SortOrder
-    latitude?: SortOrder
-    longitude?: SortOrder
-    accuracy?: SortOrder
-    speed?: SortOrder
-    heading?: SortOrder
-    timestamp?: SortOrder
+    name?: SortOrder
+    startLat?: SortOrder
+    startLng?: SortOrder
+    endLat?: SortOrder
+    endLng?: SortOrder
+    distance?: SortOrder
+    duration?: SortOrder
+    polyline?: SortOrder
+    status?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
-  export type LocationMinOrderByAggregateInput = {
+  export type RouteMinOrderByAggregateInput = {
     id?: SortOrder
-    vehicleId?: SortOrder
     userId?: SortOrder
-    latitude?: SortOrder
-    longitude?: SortOrder
-    accuracy?: SortOrder
-    speed?: SortOrder
-    heading?: SortOrder
-    timestamp?: SortOrder
+    name?: SortOrder
+    startLat?: SortOrder
+    startLng?: SortOrder
+    endLat?: SortOrder
+    endLng?: SortOrder
+    distance?: SortOrder
+    duration?: SortOrder
+    polyline?: SortOrder
+    status?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
-  export type LocationSumOrderByAggregateInput = {
-    latitude?: SortOrder
-    longitude?: SortOrder
-    accuracy?: SortOrder
-    speed?: SortOrder
-    heading?: SortOrder
+  export type RouteSumOrderByAggregateInput = {
+    startLat?: SortOrder
+    startLng?: SortOrder
+    endLat?: SortOrder
+    endLng?: SortOrder
+    distance?: SortOrder
+    duration?: SortOrder
   }
 
   export type FloatWithAggregatesFilter<$PrismaModel = never> = {
@@ -34343,82 +31529,6 @@ export namespace Prisma {
     _sum?: NestedFloatNullableFilter<$PrismaModel>
     _min?: NestedFloatNullableFilter<$PrismaModel>
     _max?: NestedFloatNullableFilter<$PrismaModel>
-  }
-
-  export type RouteCountOrderByAggregateInput = {
-    id?: SortOrder
-    vehicleId?: SortOrder
-    userId?: SortOrder
-    name?: SortOrder
-    startLat?: SortOrder
-    startLng?: SortOrder
-    endLat?: SortOrder
-    endLng?: SortOrder
-    waypoints?: SortOrder
-    distance?: SortOrder
-    duration?: SortOrder
-    polyline?: SortOrder
-    status?: SortOrder
-    startedAt?: SortOrder
-    completedAt?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type RouteAvgOrderByAggregateInput = {
-    startLat?: SortOrder
-    startLng?: SortOrder
-    endLat?: SortOrder
-    endLng?: SortOrder
-    distance?: SortOrder
-    duration?: SortOrder
-  }
-
-  export type RouteMaxOrderByAggregateInput = {
-    id?: SortOrder
-    vehicleId?: SortOrder
-    userId?: SortOrder
-    name?: SortOrder
-    startLat?: SortOrder
-    startLng?: SortOrder
-    endLat?: SortOrder
-    endLng?: SortOrder
-    distance?: SortOrder
-    duration?: SortOrder
-    polyline?: SortOrder
-    status?: SortOrder
-    startedAt?: SortOrder
-    completedAt?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type RouteMinOrderByAggregateInput = {
-    id?: SortOrder
-    vehicleId?: SortOrder
-    userId?: SortOrder
-    name?: SortOrder
-    startLat?: SortOrder
-    startLng?: SortOrder
-    endLat?: SortOrder
-    endLng?: SortOrder
-    distance?: SortOrder
-    duration?: SortOrder
-    polyline?: SortOrder
-    status?: SortOrder
-    startedAt?: SortOrder
-    completedAt?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type RouteSumOrderByAggregateInput = {
-    startLat?: SortOrder
-    startLng?: SortOrder
-    endLat?: SortOrder
-    endLng?: SortOrder
-    distance?: SortOrder
-    duration?: SortOrder
   }
 
   export type PlaceUserIdGooglePlaceIdCompoundUniqueInput = {
@@ -35228,20 +32338,6 @@ export namespace Prisma {
     connect?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
   }
 
-  export type VehicleCreateNestedManyWithoutUserInput = {
-    create?: XOR<VehicleCreateWithoutUserInput, VehicleUncheckedCreateWithoutUserInput> | VehicleCreateWithoutUserInput[] | VehicleUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: VehicleCreateOrConnectWithoutUserInput | VehicleCreateOrConnectWithoutUserInput[]
-    createMany?: VehicleCreateManyUserInputEnvelope
-    connect?: VehicleWhereUniqueInput | VehicleWhereUniqueInput[]
-  }
-
-  export type LocationCreateNestedManyWithoutUserInput = {
-    create?: XOR<LocationCreateWithoutUserInput, LocationUncheckedCreateWithoutUserInput> | LocationCreateWithoutUserInput[] | LocationUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: LocationCreateOrConnectWithoutUserInput | LocationCreateOrConnectWithoutUserInput[]
-    createMany?: LocationCreateManyUserInputEnvelope
-    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-  }
-
   export type RouteCreateNestedManyWithoutUserInput = {
     create?: XOR<RouteCreateWithoutUserInput, RouteUncheckedCreateWithoutUserInput> | RouteCreateWithoutUserInput[] | RouteUncheckedCreateWithoutUserInput[]
     connectOrCreate?: RouteCreateOrConnectWithoutUserInput | RouteCreateOrConnectWithoutUserInput[]
@@ -35358,20 +32454,6 @@ export namespace Prisma {
     connectOrCreate?: SessionCreateOrConnectWithoutUserInput | SessionCreateOrConnectWithoutUserInput[]
     createMany?: SessionCreateManyUserInputEnvelope
     connect?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
-  }
-
-  export type VehicleUncheckedCreateNestedManyWithoutUserInput = {
-    create?: XOR<VehicleCreateWithoutUserInput, VehicleUncheckedCreateWithoutUserInput> | VehicleCreateWithoutUserInput[] | VehicleUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: VehicleCreateOrConnectWithoutUserInput | VehicleCreateOrConnectWithoutUserInput[]
-    createMany?: VehicleCreateManyUserInputEnvelope
-    connect?: VehicleWhereUniqueInput | VehicleWhereUniqueInput[]
-  }
-
-  export type LocationUncheckedCreateNestedManyWithoutUserInput = {
-    create?: XOR<LocationCreateWithoutUserInput, LocationUncheckedCreateWithoutUserInput> | LocationCreateWithoutUserInput[] | LocationUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: LocationCreateOrConnectWithoutUserInput | LocationCreateOrConnectWithoutUserInput[]
-    createMany?: LocationCreateManyUserInputEnvelope
-    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
   }
 
   export type RouteUncheckedCreateNestedManyWithoutUserInput = {
@@ -35524,34 +32606,6 @@ export namespace Prisma {
     update?: SessionUpdateWithWhereUniqueWithoutUserInput | SessionUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: SessionUpdateManyWithWhereWithoutUserInput | SessionUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: SessionScalarWhereInput | SessionScalarWhereInput[]
-  }
-
-  export type VehicleUpdateManyWithoutUserNestedInput = {
-    create?: XOR<VehicleCreateWithoutUserInput, VehicleUncheckedCreateWithoutUserInput> | VehicleCreateWithoutUserInput[] | VehicleUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: VehicleCreateOrConnectWithoutUserInput | VehicleCreateOrConnectWithoutUserInput[]
-    upsert?: VehicleUpsertWithWhereUniqueWithoutUserInput | VehicleUpsertWithWhereUniqueWithoutUserInput[]
-    createMany?: VehicleCreateManyUserInputEnvelope
-    set?: VehicleWhereUniqueInput | VehicleWhereUniqueInput[]
-    disconnect?: VehicleWhereUniqueInput | VehicleWhereUniqueInput[]
-    delete?: VehicleWhereUniqueInput | VehicleWhereUniqueInput[]
-    connect?: VehicleWhereUniqueInput | VehicleWhereUniqueInput[]
-    update?: VehicleUpdateWithWhereUniqueWithoutUserInput | VehicleUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?: VehicleUpdateManyWithWhereWithoutUserInput | VehicleUpdateManyWithWhereWithoutUserInput[]
-    deleteMany?: VehicleScalarWhereInput | VehicleScalarWhereInput[]
-  }
-
-  export type LocationUpdateManyWithoutUserNestedInput = {
-    create?: XOR<LocationCreateWithoutUserInput, LocationUncheckedCreateWithoutUserInput> | LocationCreateWithoutUserInput[] | LocationUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: LocationCreateOrConnectWithoutUserInput | LocationCreateOrConnectWithoutUserInput[]
-    upsert?: LocationUpsertWithWhereUniqueWithoutUserInput | LocationUpsertWithWhereUniqueWithoutUserInput[]
-    createMany?: LocationCreateManyUserInputEnvelope
-    set?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    disconnect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    delete?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    update?: LocationUpdateWithWhereUniqueWithoutUserInput | LocationUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?: LocationUpdateManyWithWhereWithoutUserInput | LocationUpdateManyWithWhereWithoutUserInput[]
-    deleteMany?: LocationScalarWhereInput | LocationScalarWhereInput[]
   }
 
   export type RouteUpdateManyWithoutUserNestedInput = {
@@ -35786,34 +32840,6 @@ export namespace Prisma {
     update?: SessionUpdateWithWhereUniqueWithoutUserInput | SessionUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: SessionUpdateManyWithWhereWithoutUserInput | SessionUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: SessionScalarWhereInput | SessionScalarWhereInput[]
-  }
-
-  export type VehicleUncheckedUpdateManyWithoutUserNestedInput = {
-    create?: XOR<VehicleCreateWithoutUserInput, VehicleUncheckedCreateWithoutUserInput> | VehicleCreateWithoutUserInput[] | VehicleUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: VehicleCreateOrConnectWithoutUserInput | VehicleCreateOrConnectWithoutUserInput[]
-    upsert?: VehicleUpsertWithWhereUniqueWithoutUserInput | VehicleUpsertWithWhereUniqueWithoutUserInput[]
-    createMany?: VehicleCreateManyUserInputEnvelope
-    set?: VehicleWhereUniqueInput | VehicleWhereUniqueInput[]
-    disconnect?: VehicleWhereUniqueInput | VehicleWhereUniqueInput[]
-    delete?: VehicleWhereUniqueInput | VehicleWhereUniqueInput[]
-    connect?: VehicleWhereUniqueInput | VehicleWhereUniqueInput[]
-    update?: VehicleUpdateWithWhereUniqueWithoutUserInput | VehicleUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?: VehicleUpdateManyWithWhereWithoutUserInput | VehicleUpdateManyWithWhereWithoutUserInput[]
-    deleteMany?: VehicleScalarWhereInput | VehicleScalarWhereInput[]
-  }
-
-  export type LocationUncheckedUpdateManyWithoutUserNestedInput = {
-    create?: XOR<LocationCreateWithoutUserInput, LocationUncheckedCreateWithoutUserInput> | LocationCreateWithoutUserInput[] | LocationUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: LocationCreateOrConnectWithoutUserInput | LocationCreateOrConnectWithoutUserInput[]
-    upsert?: LocationUpsertWithWhereUniqueWithoutUserInput | LocationUpsertWithWhereUniqueWithoutUserInput[]
-    createMany?: LocationCreateManyUserInputEnvelope
-    set?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    disconnect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    delete?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    update?: LocationUpdateWithWhereUniqueWithoutUserInput | LocationUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?: LocationUpdateManyWithWhereWithoutUserInput | LocationUpdateManyWithWhereWithoutUserInput[]
-    deleteMany?: LocationScalarWhereInput | LocationScalarWhereInput[]
   }
 
   export type RouteUncheckedUpdateManyWithoutUserNestedInput = {
@@ -36116,113 +33142,9 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSessionsInput, UserUpdateWithoutSessionsInput>, UserUncheckedUpdateWithoutSessionsInput>
   }
 
-  export type UserCreateNestedOneWithoutVehiclesInput = {
-    create?: XOR<UserCreateWithoutVehiclesInput, UserUncheckedCreateWithoutVehiclesInput>
-    connectOrCreate?: UserCreateOrConnectWithoutVehiclesInput
-    connect?: UserWhereUniqueInput
-  }
-
-  export type LocationCreateNestedManyWithoutVehicleInput = {
-    create?: XOR<LocationCreateWithoutVehicleInput, LocationUncheckedCreateWithoutVehicleInput> | LocationCreateWithoutVehicleInput[] | LocationUncheckedCreateWithoutVehicleInput[]
-    connectOrCreate?: LocationCreateOrConnectWithoutVehicleInput | LocationCreateOrConnectWithoutVehicleInput[]
-    createMany?: LocationCreateManyVehicleInputEnvelope
-    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-  }
-
-  export type RouteCreateNestedManyWithoutVehicleInput = {
-    create?: XOR<RouteCreateWithoutVehicleInput, RouteUncheckedCreateWithoutVehicleInput> | RouteCreateWithoutVehicleInput[] | RouteUncheckedCreateWithoutVehicleInput[]
-    connectOrCreate?: RouteCreateOrConnectWithoutVehicleInput | RouteCreateOrConnectWithoutVehicleInput[]
-    createMany?: RouteCreateManyVehicleInputEnvelope
-    connect?: RouteWhereUniqueInput | RouteWhereUniqueInput[]
-  }
-
-  export type LocationUncheckedCreateNestedManyWithoutVehicleInput = {
-    create?: XOR<LocationCreateWithoutVehicleInput, LocationUncheckedCreateWithoutVehicleInput> | LocationCreateWithoutVehicleInput[] | LocationUncheckedCreateWithoutVehicleInput[]
-    connectOrCreate?: LocationCreateOrConnectWithoutVehicleInput | LocationCreateOrConnectWithoutVehicleInput[]
-    createMany?: LocationCreateManyVehicleInputEnvelope
-    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-  }
-
-  export type RouteUncheckedCreateNestedManyWithoutVehicleInput = {
-    create?: XOR<RouteCreateWithoutVehicleInput, RouteUncheckedCreateWithoutVehicleInput> | RouteCreateWithoutVehicleInput[] | RouteUncheckedCreateWithoutVehicleInput[]
-    connectOrCreate?: RouteCreateOrConnectWithoutVehicleInput | RouteCreateOrConnectWithoutVehicleInput[]
-    createMany?: RouteCreateManyVehicleInputEnvelope
-    connect?: RouteWhereUniqueInput | RouteWhereUniqueInput[]
-  }
-
-  export type UserUpdateOneRequiredWithoutVehiclesNestedInput = {
-    create?: XOR<UserCreateWithoutVehiclesInput, UserUncheckedCreateWithoutVehiclesInput>
-    connectOrCreate?: UserCreateOrConnectWithoutVehiclesInput
-    upsert?: UserUpsertWithoutVehiclesInput
-    connect?: UserWhereUniqueInput
-    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutVehiclesInput, UserUpdateWithoutVehiclesInput>, UserUncheckedUpdateWithoutVehiclesInput>
-  }
-
-  export type LocationUpdateManyWithoutVehicleNestedInput = {
-    create?: XOR<LocationCreateWithoutVehicleInput, LocationUncheckedCreateWithoutVehicleInput> | LocationCreateWithoutVehicleInput[] | LocationUncheckedCreateWithoutVehicleInput[]
-    connectOrCreate?: LocationCreateOrConnectWithoutVehicleInput | LocationCreateOrConnectWithoutVehicleInput[]
-    upsert?: LocationUpsertWithWhereUniqueWithoutVehicleInput | LocationUpsertWithWhereUniqueWithoutVehicleInput[]
-    createMany?: LocationCreateManyVehicleInputEnvelope
-    set?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    disconnect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    delete?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    update?: LocationUpdateWithWhereUniqueWithoutVehicleInput | LocationUpdateWithWhereUniqueWithoutVehicleInput[]
-    updateMany?: LocationUpdateManyWithWhereWithoutVehicleInput | LocationUpdateManyWithWhereWithoutVehicleInput[]
-    deleteMany?: LocationScalarWhereInput | LocationScalarWhereInput[]
-  }
-
-  export type RouteUpdateManyWithoutVehicleNestedInput = {
-    create?: XOR<RouteCreateWithoutVehicleInput, RouteUncheckedCreateWithoutVehicleInput> | RouteCreateWithoutVehicleInput[] | RouteUncheckedCreateWithoutVehicleInput[]
-    connectOrCreate?: RouteCreateOrConnectWithoutVehicleInput | RouteCreateOrConnectWithoutVehicleInput[]
-    upsert?: RouteUpsertWithWhereUniqueWithoutVehicleInput | RouteUpsertWithWhereUniqueWithoutVehicleInput[]
-    createMany?: RouteCreateManyVehicleInputEnvelope
-    set?: RouteWhereUniqueInput | RouteWhereUniqueInput[]
-    disconnect?: RouteWhereUniqueInput | RouteWhereUniqueInput[]
-    delete?: RouteWhereUniqueInput | RouteWhereUniqueInput[]
-    connect?: RouteWhereUniqueInput | RouteWhereUniqueInput[]
-    update?: RouteUpdateWithWhereUniqueWithoutVehicleInput | RouteUpdateWithWhereUniqueWithoutVehicleInput[]
-    updateMany?: RouteUpdateManyWithWhereWithoutVehicleInput | RouteUpdateManyWithWhereWithoutVehicleInput[]
-    deleteMany?: RouteScalarWhereInput | RouteScalarWhereInput[]
-  }
-
-  export type LocationUncheckedUpdateManyWithoutVehicleNestedInput = {
-    create?: XOR<LocationCreateWithoutVehicleInput, LocationUncheckedCreateWithoutVehicleInput> | LocationCreateWithoutVehicleInput[] | LocationUncheckedCreateWithoutVehicleInput[]
-    connectOrCreate?: LocationCreateOrConnectWithoutVehicleInput | LocationCreateOrConnectWithoutVehicleInput[]
-    upsert?: LocationUpsertWithWhereUniqueWithoutVehicleInput | LocationUpsertWithWhereUniqueWithoutVehicleInput[]
-    createMany?: LocationCreateManyVehicleInputEnvelope
-    set?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    disconnect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    delete?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
-    update?: LocationUpdateWithWhereUniqueWithoutVehicleInput | LocationUpdateWithWhereUniqueWithoutVehicleInput[]
-    updateMany?: LocationUpdateManyWithWhereWithoutVehicleInput | LocationUpdateManyWithWhereWithoutVehicleInput[]
-    deleteMany?: LocationScalarWhereInput | LocationScalarWhereInput[]
-  }
-
-  export type RouteUncheckedUpdateManyWithoutVehicleNestedInput = {
-    create?: XOR<RouteCreateWithoutVehicleInput, RouteUncheckedCreateWithoutVehicleInput> | RouteCreateWithoutVehicleInput[] | RouteUncheckedCreateWithoutVehicleInput[]
-    connectOrCreate?: RouteCreateOrConnectWithoutVehicleInput | RouteCreateOrConnectWithoutVehicleInput[]
-    upsert?: RouteUpsertWithWhereUniqueWithoutVehicleInput | RouteUpsertWithWhereUniqueWithoutVehicleInput[]
-    createMany?: RouteCreateManyVehicleInputEnvelope
-    set?: RouteWhereUniqueInput | RouteWhereUniqueInput[]
-    disconnect?: RouteWhereUniqueInput | RouteWhereUniqueInput[]
-    delete?: RouteWhereUniqueInput | RouteWhereUniqueInput[]
-    connect?: RouteWhereUniqueInput | RouteWhereUniqueInput[]
-    update?: RouteUpdateWithWhereUniqueWithoutVehicleInput | RouteUpdateWithWhereUniqueWithoutVehicleInput[]
-    updateMany?: RouteUpdateManyWithWhereWithoutVehicleInput | RouteUpdateManyWithWhereWithoutVehicleInput[]
-    deleteMany?: RouteScalarWhereInput | RouteScalarWhereInput[]
-  }
-
-  export type VehicleCreateNestedOneWithoutLocationsInput = {
-    create?: XOR<VehicleCreateWithoutLocationsInput, VehicleUncheckedCreateWithoutLocationsInput>
-    connectOrCreate?: VehicleCreateOrConnectWithoutLocationsInput
-    connect?: VehicleWhereUniqueInput
-  }
-
-  export type UserCreateNestedOneWithoutLocationsInput = {
-    create?: XOR<UserCreateWithoutLocationsInput, UserUncheckedCreateWithoutLocationsInput>
-    connectOrCreate?: UserCreateOrConnectWithoutLocationsInput
+  export type UserCreateNestedOneWithoutRoutesInput = {
+    create?: XOR<UserCreateWithoutRoutesInput, UserUncheckedCreateWithoutRoutesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutRoutesInput
     connect?: UserWhereUniqueInput
   }
 
@@ -36240,48 +33162,6 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
-  }
-
-  export type VehicleUpdateOneWithoutLocationsNestedInput = {
-    create?: XOR<VehicleCreateWithoutLocationsInput, VehicleUncheckedCreateWithoutLocationsInput>
-    connectOrCreate?: VehicleCreateOrConnectWithoutLocationsInput
-    upsert?: VehicleUpsertWithoutLocationsInput
-    disconnect?: VehicleWhereInput | boolean
-    delete?: VehicleWhereInput | boolean
-    connect?: VehicleWhereUniqueInput
-    update?: XOR<XOR<VehicleUpdateToOneWithWhereWithoutLocationsInput, VehicleUpdateWithoutLocationsInput>, VehicleUncheckedUpdateWithoutLocationsInput>
-  }
-
-  export type UserUpdateOneWithoutLocationsNestedInput = {
-    create?: XOR<UserCreateWithoutLocationsInput, UserUncheckedCreateWithoutLocationsInput>
-    connectOrCreate?: UserCreateOrConnectWithoutLocationsInput
-    upsert?: UserUpsertWithoutLocationsInput
-    disconnect?: UserWhereInput | boolean
-    delete?: UserWhereInput | boolean
-    connect?: UserWhereUniqueInput
-    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutLocationsInput, UserUpdateWithoutLocationsInput>, UserUncheckedUpdateWithoutLocationsInput>
-  }
-
-  export type VehicleCreateNestedOneWithoutRoutesInput = {
-    create?: XOR<VehicleCreateWithoutRoutesInput, VehicleUncheckedCreateWithoutRoutesInput>
-    connectOrCreate?: VehicleCreateOrConnectWithoutRoutesInput
-    connect?: VehicleWhereUniqueInput
-  }
-
-  export type UserCreateNestedOneWithoutRoutesInput = {
-    create?: XOR<UserCreateWithoutRoutesInput, UserUncheckedCreateWithoutRoutesInput>
-    connectOrCreate?: UserCreateOrConnectWithoutRoutesInput
-    connect?: UserWhereUniqueInput
-  }
-
-  export type VehicleUpdateOneWithoutRoutesNestedInput = {
-    create?: XOR<VehicleCreateWithoutRoutesInput, VehicleUncheckedCreateWithoutRoutesInput>
-    connectOrCreate?: VehicleCreateOrConnectWithoutRoutesInput
-    upsert?: VehicleUpsertWithoutRoutesInput
-    disconnect?: VehicleWhereInput | boolean
-    delete?: VehicleWhereInput | boolean
-    connect?: VehicleWhereUniqueInput
-    update?: XOR<XOR<VehicleUpdateToOneWithWhereWithoutRoutesInput, VehicleUpdateWithoutRoutesInput>, VehicleUncheckedUpdateWithoutRoutesInput>
   }
 
   export type UserUpdateOneRequiredWithoutRoutesNestedInput = {
@@ -37107,72 +33987,6 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
-  export type VehicleCreateWithoutUserInput = {
-    id?: string
-    name: string
-    licensePlate?: string | null
-    type: string
-    status?: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    locations?: LocationCreateNestedManyWithoutVehicleInput
-    routes?: RouteCreateNestedManyWithoutVehicleInput
-  }
-
-  export type VehicleUncheckedCreateWithoutUserInput = {
-    id?: string
-    name: string
-    licensePlate?: string | null
-    type: string
-    status?: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    locations?: LocationUncheckedCreateNestedManyWithoutVehicleInput
-    routes?: RouteUncheckedCreateNestedManyWithoutVehicleInput
-  }
-
-  export type VehicleCreateOrConnectWithoutUserInput = {
-    where: VehicleWhereUniqueInput
-    create: XOR<VehicleCreateWithoutUserInput, VehicleUncheckedCreateWithoutUserInput>
-  }
-
-  export type VehicleCreateManyUserInputEnvelope = {
-    data: VehicleCreateManyUserInput | VehicleCreateManyUserInput[]
-    skipDuplicates?: boolean
-  }
-
-  export type LocationCreateWithoutUserInput = {
-    id?: string
-    latitude: number
-    longitude: number
-    accuracy?: number | null
-    speed?: number | null
-    heading?: number | null
-    timestamp?: Date | string
-    vehicle?: VehicleCreateNestedOneWithoutLocationsInput
-  }
-
-  export type LocationUncheckedCreateWithoutUserInput = {
-    id?: string
-    vehicleId?: string | null
-    latitude: number
-    longitude: number
-    accuracy?: number | null
-    speed?: number | null
-    heading?: number | null
-    timestamp?: Date | string
-  }
-
-  export type LocationCreateOrConnectWithoutUserInput = {
-    where: LocationWhereUniqueInput
-    create: XOR<LocationCreateWithoutUserInput, LocationUncheckedCreateWithoutUserInput>
-  }
-
-  export type LocationCreateManyUserInputEnvelope = {
-    data: LocationCreateManyUserInput | LocationCreateManyUserInput[]
-    skipDuplicates?: boolean
-  }
-
   export type RouteCreateWithoutUserInput = {
     id?: string
     name?: string | null
@@ -37189,12 +34003,10 @@ export namespace Prisma {
     completedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    vehicle?: VehicleCreateNestedOneWithoutRoutesInput
   }
 
   export type RouteUncheckedCreateWithoutUserInput = {
     id?: string
-    vehicleId?: string | null
     name?: string | null
     startLat: number
     startLng: number
@@ -37845,67 +34657,6 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Session"> | Date | string
   }
 
-  export type VehicleUpsertWithWhereUniqueWithoutUserInput = {
-    where: VehicleWhereUniqueInput
-    update: XOR<VehicleUpdateWithoutUserInput, VehicleUncheckedUpdateWithoutUserInput>
-    create: XOR<VehicleCreateWithoutUserInput, VehicleUncheckedCreateWithoutUserInput>
-  }
-
-  export type VehicleUpdateWithWhereUniqueWithoutUserInput = {
-    where: VehicleWhereUniqueInput
-    data: XOR<VehicleUpdateWithoutUserInput, VehicleUncheckedUpdateWithoutUserInput>
-  }
-
-  export type VehicleUpdateManyWithWhereWithoutUserInput = {
-    where: VehicleScalarWhereInput
-    data: XOR<VehicleUpdateManyMutationInput, VehicleUncheckedUpdateManyWithoutUserInput>
-  }
-
-  export type VehicleScalarWhereInput = {
-    AND?: VehicleScalarWhereInput | VehicleScalarWhereInput[]
-    OR?: VehicleScalarWhereInput[]
-    NOT?: VehicleScalarWhereInput | VehicleScalarWhereInput[]
-    id?: StringFilter<"Vehicle"> | string
-    name?: StringFilter<"Vehicle"> | string
-    licensePlate?: StringNullableFilter<"Vehicle"> | string | null
-    type?: StringFilter<"Vehicle"> | string
-    status?: StringFilter<"Vehicle"> | string
-    userId?: StringFilter<"Vehicle"> | string
-    createdAt?: DateTimeFilter<"Vehicle"> | Date | string
-    updatedAt?: DateTimeFilter<"Vehicle"> | Date | string
-  }
-
-  export type LocationUpsertWithWhereUniqueWithoutUserInput = {
-    where: LocationWhereUniqueInput
-    update: XOR<LocationUpdateWithoutUserInput, LocationUncheckedUpdateWithoutUserInput>
-    create: XOR<LocationCreateWithoutUserInput, LocationUncheckedCreateWithoutUserInput>
-  }
-
-  export type LocationUpdateWithWhereUniqueWithoutUserInput = {
-    where: LocationWhereUniqueInput
-    data: XOR<LocationUpdateWithoutUserInput, LocationUncheckedUpdateWithoutUserInput>
-  }
-
-  export type LocationUpdateManyWithWhereWithoutUserInput = {
-    where: LocationScalarWhereInput
-    data: XOR<LocationUpdateManyMutationInput, LocationUncheckedUpdateManyWithoutUserInput>
-  }
-
-  export type LocationScalarWhereInput = {
-    AND?: LocationScalarWhereInput | LocationScalarWhereInput[]
-    OR?: LocationScalarWhereInput[]
-    NOT?: LocationScalarWhereInput | LocationScalarWhereInput[]
-    id?: StringFilter<"Location"> | string
-    vehicleId?: StringNullableFilter<"Location"> | string | null
-    userId?: StringNullableFilter<"Location"> | string | null
-    latitude?: FloatFilter<"Location"> | number
-    longitude?: FloatFilter<"Location"> | number
-    accuracy?: FloatNullableFilter<"Location"> | number | null
-    speed?: FloatNullableFilter<"Location"> | number | null
-    heading?: FloatNullableFilter<"Location"> | number | null
-    timestamp?: DateTimeFilter<"Location"> | Date | string
-  }
-
   export type RouteUpsertWithWhereUniqueWithoutUserInput = {
     where: RouteWhereUniqueInput
     update: XOR<RouteUpdateWithoutUserInput, RouteUncheckedUpdateWithoutUserInput>
@@ -37927,7 +34678,6 @@ export namespace Prisma {
     OR?: RouteScalarWhereInput[]
     NOT?: RouteScalarWhereInput | RouteScalarWhereInput[]
     id?: StringFilter<"Route"> | string
-    vehicleId?: StringNullableFilter<"Route"> | string | null
     userId?: StringFilter<"Route"> | string
     name?: StringNullableFilter<"Route"> | string | null
     startLat?: FloatFilter<"Route"> | number
@@ -38454,8 +35204,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -38489,8 +35237,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -38540,8 +35286,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -38575,8 +35319,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -38610,8 +35352,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -38645,8 +35385,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -38696,8 +35434,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -38731,8 +35467,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -38766,8 +35500,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -38801,8 +35533,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -38852,8 +35582,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -38887,8 +35615,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -38922,8 +35648,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -38957,8 +35681,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -39008,8 +35730,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -39043,8 +35763,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -39077,8 +35795,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -39112,8 +35828,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -39163,8 +35877,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -39198,8 +35910,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -39233,8 +35943,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -39268,8 +35976,6 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -39319,8 +36025,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -39354,8 +36058,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -39371,523 +36073,6 @@ export namespace Prisma {
     safetyHazardReports?: SafetyHazardReportUncheckedUpdateManyWithoutUserNestedInput
     feedbacks?: FeedbackUncheckedUpdateManyWithoutUserNestedInput
     apiKeys?: ApiKeyUncheckedUpdateManyWithoutUserNestedInput
-  }
-
-  export type UserCreateWithoutVehiclesInput = {
-    id?: string
-    name: string
-    email: string
-    password?: string | null
-    googleId?: string | null
-    picture?: string | null
-    emailVerified?: boolean
-    profilePublic?: boolean
-    lastGridExtractAt?: Date | string | null
-    dailyReminderOptOut?: boolean
-    lastDailyReminderAt?: Date | string | null
-    lastLoginAt?: Date | string | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
-    sessions?: SessionCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
-    routes?: RouteCreateNestedManyWithoutUserInput
-    places?: PlaceCreateNestedManyWithoutUserInput
-    placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
-    placePhotos?: PlacePhotoCreateNestedManyWithoutUserInput
-    favorites?: FavoriteCreateNestedManyWithoutUserInput
-    notifications?: NotificationCreateNestedManyWithoutUserInput
-    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
-    notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
-    businessClaims?: BusinessClaimCreateNestedManyWithoutUserInput
-    placeLabels?: PlaceLabelCreateNestedManyWithoutUserInput
-    ownedLiveLocationShares?: LiveLocationShareCreateNestedManyWithoutOwnerInput
-    liveLocationViewerships?: LiveLocationViewerCreateNestedManyWithoutUserInput
-    safetyHazardReports?: SafetyHazardReportCreateNestedManyWithoutUserInput
-    feedbacks?: FeedbackCreateNestedManyWithoutUserInput
-    apiKeys?: ApiKeyCreateNestedManyWithoutUserInput
-  }
-
-  export type UserUncheckedCreateWithoutVehiclesInput = {
-    id?: string
-    name: string
-    email: string
-    password?: string | null
-    googleId?: string | null
-    picture?: string | null
-    emailVerified?: boolean
-    profilePublic?: boolean
-    lastGridExtractAt?: Date | string | null
-    dailyReminderOptOut?: boolean
-    lastDailyReminderAt?: Date | string | null
-    lastLoginAt?: Date | string | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
-    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
-    routes?: RouteUncheckedCreateNestedManyWithoutUserInput
-    places?: PlaceUncheckedCreateNestedManyWithoutUserInput
-    placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
-    placePhotos?: PlacePhotoUncheckedCreateNestedManyWithoutUserInput
-    favorites?: FavoriteUncheckedCreateNestedManyWithoutUserInput
-    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
-    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
-    notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
-    businessClaims?: BusinessClaimUncheckedCreateNestedManyWithoutUserInput
-    placeLabels?: PlaceLabelUncheckedCreateNestedManyWithoutUserInput
-    ownedLiveLocationShares?: LiveLocationShareUncheckedCreateNestedManyWithoutOwnerInput
-    liveLocationViewerships?: LiveLocationViewerUncheckedCreateNestedManyWithoutUserInput
-    safetyHazardReports?: SafetyHazardReportUncheckedCreateNestedManyWithoutUserInput
-    feedbacks?: FeedbackUncheckedCreateNestedManyWithoutUserInput
-    apiKeys?: ApiKeyUncheckedCreateNestedManyWithoutUserInput
-  }
-
-  export type UserCreateOrConnectWithoutVehiclesInput = {
-    where: UserWhereUniqueInput
-    create: XOR<UserCreateWithoutVehiclesInput, UserUncheckedCreateWithoutVehiclesInput>
-  }
-
-  export type LocationCreateWithoutVehicleInput = {
-    id?: string
-    latitude: number
-    longitude: number
-    accuracy?: number | null
-    speed?: number | null
-    heading?: number | null
-    timestamp?: Date | string
-    user?: UserCreateNestedOneWithoutLocationsInput
-  }
-
-  export type LocationUncheckedCreateWithoutVehicleInput = {
-    id?: string
-    userId?: string | null
-    latitude: number
-    longitude: number
-    accuracy?: number | null
-    speed?: number | null
-    heading?: number | null
-    timestamp?: Date | string
-  }
-
-  export type LocationCreateOrConnectWithoutVehicleInput = {
-    where: LocationWhereUniqueInput
-    create: XOR<LocationCreateWithoutVehicleInput, LocationUncheckedCreateWithoutVehicleInput>
-  }
-
-  export type LocationCreateManyVehicleInputEnvelope = {
-    data: LocationCreateManyVehicleInput | LocationCreateManyVehicleInput[]
-    skipDuplicates?: boolean
-  }
-
-  export type RouteCreateWithoutVehicleInput = {
-    id?: string
-    name?: string | null
-    startLat: number
-    startLng: number
-    endLat: number
-    endLng: number
-    waypoints?: NullableJsonNullValueInput | InputJsonValue
-    distance?: number | null
-    duration?: number | null
-    polyline?: string | null
-    status?: string
-    startedAt?: Date | string | null
-    completedAt?: Date | string | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    user: UserCreateNestedOneWithoutRoutesInput
-  }
-
-  export type RouteUncheckedCreateWithoutVehicleInput = {
-    id?: string
-    userId: string
-    name?: string | null
-    startLat: number
-    startLng: number
-    endLat: number
-    endLng: number
-    waypoints?: NullableJsonNullValueInput | InputJsonValue
-    distance?: number | null
-    duration?: number | null
-    polyline?: string | null
-    status?: string
-    startedAt?: Date | string | null
-    completedAt?: Date | string | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type RouteCreateOrConnectWithoutVehicleInput = {
-    where: RouteWhereUniqueInput
-    create: XOR<RouteCreateWithoutVehicleInput, RouteUncheckedCreateWithoutVehicleInput>
-  }
-
-  export type RouteCreateManyVehicleInputEnvelope = {
-    data: RouteCreateManyVehicleInput | RouteCreateManyVehicleInput[]
-    skipDuplicates?: boolean
-  }
-
-  export type UserUpsertWithoutVehiclesInput = {
-    update: XOR<UserUpdateWithoutVehiclesInput, UserUncheckedUpdateWithoutVehiclesInput>
-    create: XOR<UserCreateWithoutVehiclesInput, UserUncheckedCreateWithoutVehiclesInput>
-    where?: UserWhereInput
-  }
-
-  export type UserUpdateToOneWithWhereWithoutVehiclesInput = {
-    where?: UserWhereInput
-    data: XOR<UserUpdateWithoutVehiclesInput, UserUncheckedUpdateWithoutVehiclesInput>
-  }
-
-  export type UserUpdateWithoutVehiclesInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
-    password?: NullableStringFieldUpdateOperationsInput | string | null
-    googleId?: NullableStringFieldUpdateOperationsInput | string | null
-    picture?: NullableStringFieldUpdateOperationsInput | string | null
-    emailVerified?: BoolFieldUpdateOperationsInput | boolean
-    profilePublic?: BoolFieldUpdateOperationsInput | boolean
-    lastGridExtractAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    dailyReminderOptOut?: BoolFieldUpdateOperationsInput | boolean
-    lastDailyReminderAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
-    sessions?: SessionUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
-    routes?: RouteUpdateManyWithoutUserNestedInput
-    places?: PlaceUpdateManyWithoutUserNestedInput
-    placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
-    placePhotos?: PlacePhotoUpdateManyWithoutUserNestedInput
-    favorites?: FavoriteUpdateManyWithoutUserNestedInput
-    notifications?: NotificationUpdateManyWithoutUserNestedInput
-    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
-    notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
-    businessClaims?: BusinessClaimUpdateManyWithoutUserNestedInput
-    placeLabels?: PlaceLabelUpdateManyWithoutUserNestedInput
-    ownedLiveLocationShares?: LiveLocationShareUpdateManyWithoutOwnerNestedInput
-    liveLocationViewerships?: LiveLocationViewerUpdateManyWithoutUserNestedInput
-    safetyHazardReports?: SafetyHazardReportUpdateManyWithoutUserNestedInput
-    feedbacks?: FeedbackUpdateManyWithoutUserNestedInput
-    apiKeys?: ApiKeyUpdateManyWithoutUserNestedInput
-  }
-
-  export type UserUncheckedUpdateWithoutVehiclesInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
-    password?: NullableStringFieldUpdateOperationsInput | string | null
-    googleId?: NullableStringFieldUpdateOperationsInput | string | null
-    picture?: NullableStringFieldUpdateOperationsInput | string | null
-    emailVerified?: BoolFieldUpdateOperationsInput | boolean
-    profilePublic?: BoolFieldUpdateOperationsInput | boolean
-    lastGridExtractAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    dailyReminderOptOut?: BoolFieldUpdateOperationsInput | boolean
-    lastDailyReminderAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
-    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
-    routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
-    places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
-    placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
-    placePhotos?: PlacePhotoUncheckedUpdateManyWithoutUserNestedInput
-    favorites?: FavoriteUncheckedUpdateManyWithoutUserNestedInput
-    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
-    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
-    notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
-    businessClaims?: BusinessClaimUncheckedUpdateManyWithoutUserNestedInput
-    placeLabels?: PlaceLabelUncheckedUpdateManyWithoutUserNestedInput
-    ownedLiveLocationShares?: LiveLocationShareUncheckedUpdateManyWithoutOwnerNestedInput
-    liveLocationViewerships?: LiveLocationViewerUncheckedUpdateManyWithoutUserNestedInput
-    safetyHazardReports?: SafetyHazardReportUncheckedUpdateManyWithoutUserNestedInput
-    feedbacks?: FeedbackUncheckedUpdateManyWithoutUserNestedInput
-    apiKeys?: ApiKeyUncheckedUpdateManyWithoutUserNestedInput
-  }
-
-  export type LocationUpsertWithWhereUniqueWithoutVehicleInput = {
-    where: LocationWhereUniqueInput
-    update: XOR<LocationUpdateWithoutVehicleInput, LocationUncheckedUpdateWithoutVehicleInput>
-    create: XOR<LocationCreateWithoutVehicleInput, LocationUncheckedCreateWithoutVehicleInput>
-  }
-
-  export type LocationUpdateWithWhereUniqueWithoutVehicleInput = {
-    where: LocationWhereUniqueInput
-    data: XOR<LocationUpdateWithoutVehicleInput, LocationUncheckedUpdateWithoutVehicleInput>
-  }
-
-  export type LocationUpdateManyWithWhereWithoutVehicleInput = {
-    where: LocationScalarWhereInput
-    data: XOR<LocationUpdateManyMutationInput, LocationUncheckedUpdateManyWithoutVehicleInput>
-  }
-
-  export type RouteUpsertWithWhereUniqueWithoutVehicleInput = {
-    where: RouteWhereUniqueInput
-    update: XOR<RouteUpdateWithoutVehicleInput, RouteUncheckedUpdateWithoutVehicleInput>
-    create: XOR<RouteCreateWithoutVehicleInput, RouteUncheckedCreateWithoutVehicleInput>
-  }
-
-  export type RouteUpdateWithWhereUniqueWithoutVehicleInput = {
-    where: RouteWhereUniqueInput
-    data: XOR<RouteUpdateWithoutVehicleInput, RouteUncheckedUpdateWithoutVehicleInput>
-  }
-
-  export type RouteUpdateManyWithWhereWithoutVehicleInput = {
-    where: RouteScalarWhereInput
-    data: XOR<RouteUpdateManyMutationInput, RouteUncheckedUpdateManyWithoutVehicleInput>
-  }
-
-  export type VehicleCreateWithoutLocationsInput = {
-    id?: string
-    name: string
-    licensePlate?: string | null
-    type: string
-    status?: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    user: UserCreateNestedOneWithoutVehiclesInput
-    routes?: RouteCreateNestedManyWithoutVehicleInput
-  }
-
-  export type VehicleUncheckedCreateWithoutLocationsInput = {
-    id?: string
-    name: string
-    licensePlate?: string | null
-    type: string
-    status?: string
-    userId: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    routes?: RouteUncheckedCreateNestedManyWithoutVehicleInput
-  }
-
-  export type VehicleCreateOrConnectWithoutLocationsInput = {
-    where: VehicleWhereUniqueInput
-    create: XOR<VehicleCreateWithoutLocationsInput, VehicleUncheckedCreateWithoutLocationsInput>
-  }
-
-  export type UserCreateWithoutLocationsInput = {
-    id?: string
-    name: string
-    email: string
-    password?: string | null
-    googleId?: string | null
-    picture?: string | null
-    emailVerified?: boolean
-    profilePublic?: boolean
-    lastGridExtractAt?: Date | string | null
-    dailyReminderOptOut?: boolean
-    lastDailyReminderAt?: Date | string | null
-    lastLoginAt?: Date | string | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
-    sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    routes?: RouteCreateNestedManyWithoutUserInput
-    places?: PlaceCreateNestedManyWithoutUserInput
-    placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
-    placePhotos?: PlacePhotoCreateNestedManyWithoutUserInput
-    favorites?: FavoriteCreateNestedManyWithoutUserInput
-    notifications?: NotificationCreateNestedManyWithoutUserInput
-    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
-    notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
-    businessClaims?: BusinessClaimCreateNestedManyWithoutUserInput
-    placeLabels?: PlaceLabelCreateNestedManyWithoutUserInput
-    ownedLiveLocationShares?: LiveLocationShareCreateNestedManyWithoutOwnerInput
-    liveLocationViewerships?: LiveLocationViewerCreateNestedManyWithoutUserInput
-    safetyHazardReports?: SafetyHazardReportCreateNestedManyWithoutUserInput
-    feedbacks?: FeedbackCreateNestedManyWithoutUserInput
-    apiKeys?: ApiKeyCreateNestedManyWithoutUserInput
-  }
-
-  export type UserUncheckedCreateWithoutLocationsInput = {
-    id?: string
-    name: string
-    email: string
-    password?: string | null
-    googleId?: string | null
-    picture?: string | null
-    emailVerified?: boolean
-    profilePublic?: boolean
-    lastGridExtractAt?: Date | string | null
-    dailyReminderOptOut?: boolean
-    lastDailyReminderAt?: Date | string | null
-    lastLoginAt?: Date | string | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
-    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    routes?: RouteUncheckedCreateNestedManyWithoutUserInput
-    places?: PlaceUncheckedCreateNestedManyWithoutUserInput
-    placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
-    placePhotos?: PlacePhotoUncheckedCreateNestedManyWithoutUserInput
-    favorites?: FavoriteUncheckedCreateNestedManyWithoutUserInput
-    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
-    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
-    notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
-    businessClaims?: BusinessClaimUncheckedCreateNestedManyWithoutUserInput
-    placeLabels?: PlaceLabelUncheckedCreateNestedManyWithoutUserInput
-    ownedLiveLocationShares?: LiveLocationShareUncheckedCreateNestedManyWithoutOwnerInput
-    liveLocationViewerships?: LiveLocationViewerUncheckedCreateNestedManyWithoutUserInput
-    safetyHazardReports?: SafetyHazardReportUncheckedCreateNestedManyWithoutUserInput
-    feedbacks?: FeedbackUncheckedCreateNestedManyWithoutUserInput
-    apiKeys?: ApiKeyUncheckedCreateNestedManyWithoutUserInput
-  }
-
-  export type UserCreateOrConnectWithoutLocationsInput = {
-    where: UserWhereUniqueInput
-    create: XOR<UserCreateWithoutLocationsInput, UserUncheckedCreateWithoutLocationsInput>
-  }
-
-  export type VehicleUpsertWithoutLocationsInput = {
-    update: XOR<VehicleUpdateWithoutLocationsInput, VehicleUncheckedUpdateWithoutLocationsInput>
-    create: XOR<VehicleCreateWithoutLocationsInput, VehicleUncheckedCreateWithoutLocationsInput>
-    where?: VehicleWhereInput
-  }
-
-  export type VehicleUpdateToOneWithWhereWithoutLocationsInput = {
-    where?: VehicleWhereInput
-    data: XOR<VehicleUpdateWithoutLocationsInput, VehicleUncheckedUpdateWithoutLocationsInput>
-  }
-
-  export type VehicleUpdateWithoutLocationsInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    licensePlate?: NullableStringFieldUpdateOperationsInput | string | null
-    type?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    user?: UserUpdateOneRequiredWithoutVehiclesNestedInput
-    routes?: RouteUpdateManyWithoutVehicleNestedInput
-  }
-
-  export type VehicleUncheckedUpdateWithoutLocationsInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    licensePlate?: NullableStringFieldUpdateOperationsInput | string | null
-    type?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    routes?: RouteUncheckedUpdateManyWithoutVehicleNestedInput
-  }
-
-  export type UserUpsertWithoutLocationsInput = {
-    update: XOR<UserUpdateWithoutLocationsInput, UserUncheckedUpdateWithoutLocationsInput>
-    create: XOR<UserCreateWithoutLocationsInput, UserUncheckedCreateWithoutLocationsInput>
-    where?: UserWhereInput
-  }
-
-  export type UserUpdateToOneWithWhereWithoutLocationsInput = {
-    where?: UserWhereInput
-    data: XOR<UserUpdateWithoutLocationsInput, UserUncheckedUpdateWithoutLocationsInput>
-  }
-
-  export type UserUpdateWithoutLocationsInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
-    password?: NullableStringFieldUpdateOperationsInput | string | null
-    googleId?: NullableStringFieldUpdateOperationsInput | string | null
-    picture?: NullableStringFieldUpdateOperationsInput | string | null
-    emailVerified?: BoolFieldUpdateOperationsInput | boolean
-    profilePublic?: BoolFieldUpdateOperationsInput | boolean
-    lastGridExtractAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    dailyReminderOptOut?: BoolFieldUpdateOperationsInput | boolean
-    lastDailyReminderAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
-    sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    routes?: RouteUpdateManyWithoutUserNestedInput
-    places?: PlaceUpdateManyWithoutUserNestedInput
-    placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
-    placePhotos?: PlacePhotoUpdateManyWithoutUserNestedInput
-    favorites?: FavoriteUpdateManyWithoutUserNestedInput
-    notifications?: NotificationUpdateManyWithoutUserNestedInput
-    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
-    notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
-    businessClaims?: BusinessClaimUpdateManyWithoutUserNestedInput
-    placeLabels?: PlaceLabelUpdateManyWithoutUserNestedInput
-    ownedLiveLocationShares?: LiveLocationShareUpdateManyWithoutOwnerNestedInput
-    liveLocationViewerships?: LiveLocationViewerUpdateManyWithoutUserNestedInput
-    safetyHazardReports?: SafetyHazardReportUpdateManyWithoutUserNestedInput
-    feedbacks?: FeedbackUpdateManyWithoutUserNestedInput
-    apiKeys?: ApiKeyUpdateManyWithoutUserNestedInput
-  }
-
-  export type UserUncheckedUpdateWithoutLocationsInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
-    password?: NullableStringFieldUpdateOperationsInput | string | null
-    googleId?: NullableStringFieldUpdateOperationsInput | string | null
-    picture?: NullableStringFieldUpdateOperationsInput | string | null
-    emailVerified?: BoolFieldUpdateOperationsInput | boolean
-    profilePublic?: BoolFieldUpdateOperationsInput | boolean
-    lastGridExtractAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    dailyReminderOptOut?: BoolFieldUpdateOperationsInput | boolean
-    lastDailyReminderAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
-    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
-    places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
-    placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
-    placePhotos?: PlacePhotoUncheckedUpdateManyWithoutUserNestedInput
-    favorites?: FavoriteUncheckedUpdateManyWithoutUserNestedInput
-    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
-    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
-    notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
-    businessClaims?: BusinessClaimUncheckedUpdateManyWithoutUserNestedInput
-    placeLabels?: PlaceLabelUncheckedUpdateManyWithoutUserNestedInput
-    ownedLiveLocationShares?: LiveLocationShareUncheckedUpdateManyWithoutOwnerNestedInput
-    liveLocationViewerships?: LiveLocationViewerUncheckedUpdateManyWithoutUserNestedInput
-    safetyHazardReports?: SafetyHazardReportUncheckedUpdateManyWithoutUserNestedInput
-    feedbacks?: FeedbackUncheckedUpdateManyWithoutUserNestedInput
-    apiKeys?: ApiKeyUncheckedUpdateManyWithoutUserNestedInput
-  }
-
-  export type VehicleCreateWithoutRoutesInput = {
-    id?: string
-    name: string
-    licensePlate?: string | null
-    type: string
-    status?: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    user: UserCreateNestedOneWithoutVehiclesInput
-    locations?: LocationCreateNestedManyWithoutVehicleInput
-  }
-
-  export type VehicleUncheckedCreateWithoutRoutesInput = {
-    id?: string
-    name: string
-    licensePlate?: string | null
-    type: string
-    status?: string
-    userId: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    locations?: LocationUncheckedCreateNestedManyWithoutVehicleInput
-  }
-
-  export type VehicleCreateOrConnectWithoutRoutesInput = {
-    where: VehicleWhereUniqueInput
-    create: XOR<VehicleCreateWithoutRoutesInput, VehicleUncheckedCreateWithoutRoutesInput>
   }
 
   export type UserCreateWithoutRoutesInput = {
@@ -39907,8 +36092,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
     placePhotos?: PlacePhotoCreateNestedManyWithoutUserInput
@@ -39942,8 +36125,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
     placePhotos?: PlacePhotoUncheckedCreateNestedManyWithoutUserInput
@@ -39963,41 +36144,6 @@ export namespace Prisma {
   export type UserCreateOrConnectWithoutRoutesInput = {
     where: UserWhereUniqueInput
     create: XOR<UserCreateWithoutRoutesInput, UserUncheckedCreateWithoutRoutesInput>
-  }
-
-  export type VehicleUpsertWithoutRoutesInput = {
-    update: XOR<VehicleUpdateWithoutRoutesInput, VehicleUncheckedUpdateWithoutRoutesInput>
-    create: XOR<VehicleCreateWithoutRoutesInput, VehicleUncheckedCreateWithoutRoutesInput>
-    where?: VehicleWhereInput
-  }
-
-  export type VehicleUpdateToOneWithWhereWithoutRoutesInput = {
-    where?: VehicleWhereInput
-    data: XOR<VehicleUpdateWithoutRoutesInput, VehicleUncheckedUpdateWithoutRoutesInput>
-  }
-
-  export type VehicleUpdateWithoutRoutesInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    licensePlate?: NullableStringFieldUpdateOperationsInput | string | null
-    type?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    user?: UserUpdateOneRequiredWithoutVehiclesNestedInput
-    locations?: LocationUpdateManyWithoutVehicleNestedInput
-  }
-
-  export type VehicleUncheckedUpdateWithoutRoutesInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    licensePlate?: NullableStringFieldUpdateOperationsInput | string | null
-    type?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    locations?: LocationUncheckedUpdateManyWithoutVehicleNestedInput
   }
 
   export type UserUpsertWithoutRoutesInput = {
@@ -40028,8 +36174,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
     placePhotos?: PlacePhotoUpdateManyWithoutUserNestedInput
@@ -40063,8 +36207,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
     placePhotos?: PlacePhotoUncheckedUpdateManyWithoutUserNestedInput
@@ -40098,8 +36240,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
     placePhotos?: PlacePhotoCreateNestedManyWithoutUserInput
@@ -40133,8 +36273,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
     placePhotos?: PlacePhotoUncheckedCreateNestedManyWithoutUserInput
@@ -40348,8 +36486,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
     placePhotos?: PlacePhotoUpdateManyWithoutUserNestedInput
@@ -40383,8 +36519,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
     placePhotos?: PlacePhotoUncheckedUpdateManyWithoutUserNestedInput
@@ -40498,8 +36632,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -40533,8 +36665,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -40697,8 +36827,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -40732,8 +36860,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -40999,8 +37125,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placePhotos?: PlacePhotoCreateNestedManyWithoutUserInput
@@ -41034,8 +37158,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placePhotos?: PlacePhotoUncheckedCreateNestedManyWithoutUserInput
@@ -41204,8 +37326,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placePhotos?: PlacePhotoUpdateManyWithoutUserNestedInput
@@ -41239,8 +37359,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placePhotos?: PlacePhotoUncheckedUpdateManyWithoutUserNestedInput
@@ -41387,8 +37505,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -41422,8 +37538,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -41592,8 +37706,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -41627,8 +37739,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -41775,8 +37885,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -41810,8 +37918,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -41980,8 +38086,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -42015,8 +38119,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -42050,8 +38152,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -42085,8 +38185,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -42249,8 +38347,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -42284,8 +38380,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -42438,8 +38532,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -42473,8 +38565,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -42548,8 +38638,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -42583,8 +38671,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -42679,8 +38765,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -42714,8 +38798,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -42816,8 +38898,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -42851,8 +38931,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -42886,8 +38964,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -42921,8 +38997,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -42972,8 +39046,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -43007,8 +39079,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -43042,8 +39112,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
-    vehicles?: VehicleCreateNestedManyWithoutUserInput
-    locations?: LocationCreateNestedManyWithoutUserInput
     routes?: RouteCreateNestedManyWithoutUserInput
     places?: PlaceCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewCreateNestedManyWithoutUserInput
@@ -43077,8 +39145,6 @@ export namespace Prisma {
     updatedAt?: Date | string
     otpVerifications?: OTPVerificationUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
-    vehicles?: VehicleUncheckedCreateNestedManyWithoutUserInput
-    locations?: LocationUncheckedCreateNestedManyWithoutUserInput
     routes?: RouteUncheckedCreateNestedManyWithoutUserInput
     places?: PlaceUncheckedCreateNestedManyWithoutUserInput
     placeReviews?: PlaceReviewUncheckedCreateNestedManyWithoutUserInput
@@ -43128,8 +39194,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUpdateManyWithoutUserNestedInput
-    locations?: LocationUpdateManyWithoutUserNestedInput
     routes?: RouteUpdateManyWithoutUserNestedInput
     places?: PlaceUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUpdateManyWithoutUserNestedInput
@@ -43163,8 +39227,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     otpVerifications?: OTPVerificationUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
-    vehicles?: VehicleUncheckedUpdateManyWithoutUserNestedInput
-    locations?: LocationUncheckedUpdateManyWithoutUserNestedInput
     routes?: RouteUncheckedUpdateManyWithoutUserNestedInput
     places?: PlaceUncheckedUpdateManyWithoutUserNestedInput
     placeReviews?: PlaceReviewUncheckedUpdateManyWithoutUserNestedInput
@@ -43198,30 +39260,8 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
-  export type VehicleCreateManyUserInput = {
-    id?: string
-    name: string
-    licensePlate?: string | null
-    type: string
-    status?: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type LocationCreateManyUserInput = {
-    id?: string
-    vehicleId?: string | null
-    latitude: number
-    longitude: number
-    accuracy?: number | null
-    speed?: number | null
-    heading?: number | null
-    timestamp?: Date | string
-  }
-
   export type RouteCreateManyUserInput = {
     id?: string
-    vehicleId?: string | null
     name?: string | null
     startLat: number
     startLng: number
@@ -43488,73 +39528,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type VehicleUpdateWithoutUserInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    licensePlate?: NullableStringFieldUpdateOperationsInput | string | null
-    type?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    locations?: LocationUpdateManyWithoutVehicleNestedInput
-    routes?: RouteUpdateManyWithoutVehicleNestedInput
-  }
-
-  export type VehicleUncheckedUpdateWithoutUserInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    licensePlate?: NullableStringFieldUpdateOperationsInput | string | null
-    type?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    locations?: LocationUncheckedUpdateManyWithoutVehicleNestedInput
-    routes?: RouteUncheckedUpdateManyWithoutVehicleNestedInput
-  }
-
-  export type VehicleUncheckedUpdateManyWithoutUserInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    licensePlate?: NullableStringFieldUpdateOperationsInput | string | null
-    type?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type LocationUpdateWithoutUserInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    latitude?: FloatFieldUpdateOperationsInput | number
-    longitude?: FloatFieldUpdateOperationsInput | number
-    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
-    speed?: NullableFloatFieldUpdateOperationsInput | number | null
-    heading?: NullableFloatFieldUpdateOperationsInput | number | null
-    timestamp?: DateTimeFieldUpdateOperationsInput | Date | string
-    vehicle?: VehicleUpdateOneWithoutLocationsNestedInput
-  }
-
-  export type LocationUncheckedUpdateWithoutUserInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: FloatFieldUpdateOperationsInput | number
-    longitude?: FloatFieldUpdateOperationsInput | number
-    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
-    speed?: NullableFloatFieldUpdateOperationsInput | number | null
-    heading?: NullableFloatFieldUpdateOperationsInput | number | null
-    timestamp?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type LocationUncheckedUpdateManyWithoutUserInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: FloatFieldUpdateOperationsInput | number
-    longitude?: FloatFieldUpdateOperationsInput | number
-    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
-    speed?: NullableFloatFieldUpdateOperationsInput | number | null
-    heading?: NullableFloatFieldUpdateOperationsInput | number | null
-    timestamp?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
   export type RouteUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
@@ -43571,12 +39544,10 @@ export namespace Prisma {
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    vehicle?: VehicleUpdateOneWithoutRoutesNestedInput
   }
 
   export type RouteUncheckedUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
-    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
     startLat?: FloatFieldUpdateOperationsInput | number
     startLng?: FloatFieldUpdateOperationsInput | number
@@ -43595,7 +39566,6 @@ export namespace Prisma {
 
   export type RouteUncheckedUpdateManyWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
-    vehicleId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
     startLat?: FloatFieldUpdateOperationsInput | number
     startLng?: FloatFieldUpdateOperationsInput | number
@@ -44221,126 +40191,6 @@ export namespace Prisma {
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
-  export type LocationCreateManyVehicleInput = {
-    id?: string
-    userId?: string | null
-    latitude: number
-    longitude: number
-    accuracy?: number | null
-    speed?: number | null
-    heading?: number | null
-    timestamp?: Date | string
-  }
-
-  export type RouteCreateManyVehicleInput = {
-    id?: string
-    userId: string
-    name?: string | null
-    startLat: number
-    startLng: number
-    endLat: number
-    endLng: number
-    waypoints?: NullableJsonNullValueInput | InputJsonValue
-    distance?: number | null
-    duration?: number | null
-    polyline?: string | null
-    status?: string
-    startedAt?: Date | string | null
-    completedAt?: Date | string | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type LocationUpdateWithoutVehicleInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    latitude?: FloatFieldUpdateOperationsInput | number
-    longitude?: FloatFieldUpdateOperationsInput | number
-    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
-    speed?: NullableFloatFieldUpdateOperationsInput | number | null
-    heading?: NullableFloatFieldUpdateOperationsInput | number | null
-    timestamp?: DateTimeFieldUpdateOperationsInput | Date | string
-    user?: UserUpdateOneWithoutLocationsNestedInput
-  }
-
-  export type LocationUncheckedUpdateWithoutVehicleInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    userId?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: FloatFieldUpdateOperationsInput | number
-    longitude?: FloatFieldUpdateOperationsInput | number
-    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
-    speed?: NullableFloatFieldUpdateOperationsInput | number | null
-    heading?: NullableFloatFieldUpdateOperationsInput | number | null
-    timestamp?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type LocationUncheckedUpdateManyWithoutVehicleInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    userId?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: FloatFieldUpdateOperationsInput | number
-    longitude?: FloatFieldUpdateOperationsInput | number
-    accuracy?: NullableFloatFieldUpdateOperationsInput | number | null
-    speed?: NullableFloatFieldUpdateOperationsInput | number | null
-    heading?: NullableFloatFieldUpdateOperationsInput | number | null
-    timestamp?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type RouteUpdateWithoutVehicleInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
-    startLat?: FloatFieldUpdateOperationsInput | number
-    startLng?: FloatFieldUpdateOperationsInput | number
-    endLat?: FloatFieldUpdateOperationsInput | number
-    endLng?: FloatFieldUpdateOperationsInput | number
-    waypoints?: NullableJsonNullValueInput | InputJsonValue
-    distance?: NullableFloatFieldUpdateOperationsInput | number | null
-    duration?: NullableIntFieldUpdateOperationsInput | number | null
-    polyline?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    user?: UserUpdateOneRequiredWithoutRoutesNestedInput
-  }
-
-  export type RouteUncheckedUpdateWithoutVehicleInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
-    startLat?: FloatFieldUpdateOperationsInput | number
-    startLng?: FloatFieldUpdateOperationsInput | number
-    endLat?: FloatFieldUpdateOperationsInput | number
-    endLng?: FloatFieldUpdateOperationsInput | number
-    waypoints?: NullableJsonNullValueInput | InputJsonValue
-    distance?: NullableFloatFieldUpdateOperationsInput | number | null
-    duration?: NullableIntFieldUpdateOperationsInput | number | null
-    polyline?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type RouteUncheckedUpdateManyWithoutVehicleInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
-    name?: NullableStringFieldUpdateOperationsInput | string | null
-    startLat?: FloatFieldUpdateOperationsInput | number
-    startLng?: FloatFieldUpdateOperationsInput | number
-    endLat?: FloatFieldUpdateOperationsInput | number
-    endLng?: FloatFieldUpdateOperationsInput | number
-    waypoints?: NullableJsonNullValueInput | InputJsonValue
-    distance?: NullableFloatFieldUpdateOperationsInput | number | null
-    duration?: NullableIntFieldUpdateOperationsInput | number | null
-    polyline?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
   export type PlaceReviewCreateManyPlaceInput = {
     id?: string
     userId: string
@@ -44607,10 +40457,6 @@ export namespace Prisma {
      */
     export type UserCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = UserCountOutputTypeDefaultArgs<ExtArgs>
     /**
-     * @deprecated Use VehicleCountOutputTypeDefaultArgs instead
-     */
-    export type VehicleCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = VehicleCountOutputTypeDefaultArgs<ExtArgs>
-    /**
      * @deprecated Use PlaceCountOutputTypeDefaultArgs instead
      */
     export type PlaceCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = PlaceCountOutputTypeDefaultArgs<ExtArgs>
@@ -44646,14 +40492,6 @@ export namespace Prisma {
      * @deprecated Use SessionDefaultArgs instead
      */
     export type SessionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SessionDefaultArgs<ExtArgs>
-    /**
-     * @deprecated Use VehicleDefaultArgs instead
-     */
-    export type VehicleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = VehicleDefaultArgs<ExtArgs>
-    /**
-     * @deprecated Use LocationDefaultArgs instead
-     */
-    export type LocationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = LocationDefaultArgs<ExtArgs>
     /**
      * @deprecated Use RouteDefaultArgs instead
      */

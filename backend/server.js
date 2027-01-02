@@ -23,7 +23,6 @@ import publicRoutes from './routes/publicRoutes.js'
 import apiKeyRoutes from './routes/apiKeyRoutes.js'
 import { findActiveApiKey } from './services/apiKeyService.js'
 import { hasScope } from './utils/apiKeyCrypto.js'
-import vehicleRoutes from './routes/vehicleRoutes.js'
 import adminRoutes from './routes/adminRoutes.js'
 import notificationRoutes from './routes/notificationRoutes.js'
 import userRoutes from './routes/userRoutes.js'
@@ -167,7 +166,6 @@ app.use('/api/map', mapRoutes) // Map services (routing, search, reverse geocodi
 app.use('/api/map', safeRouteRoutes) // Safe Route scoring + community hazard reports
 app.use('/api/map', openPlaceRoutes) // Open-data place catalogue for the Place Extractor
 app.use('/api/map', surveyRoutes) // Quick Survey: signboard photo → place name + category
-app.use('/api/vehicles', vehicleRoutes) // Vehicle management
 app.use('/api/admin', adminRoutes) // Database admin (OTP to pre-approved Gmail + httpOnly session)
 app.use('/api/notifications', rateLimitMiddleware('notifications', 120, 60), notificationRoutes)
 app.use('/api/users', userRoutes) // Public profiles + My Contributions center
@@ -317,123 +315,6 @@ io.on('connection', async (socket) => {
   socket.emit('connected', {
     message: 'Connected to UMNAAPP',
     userId: socket.userId,
-  })
-
-  // Vehicle tracking: Join vehicle room
-  socket.on('vehicle:join', async (data) => {
-    const { vehicleId } = data
-    if (!vehicleId) {
-      return socket.emit('error', { message: 'Vehicle ID required' })
-    }
-
-    // Verify user owns the vehicle
-    const vehicle = await prisma.vehicle.findFirst({
-      where: {
-        id: vehicleId,
-        userId: socket.userId,
-      },
-    })
-
-    if (!vehicle) {
-      return socket.emit('error', { message: 'Vehicle not found or access denied' })
-    }
-
-    socket.join(`vehicle:${vehicleId}`)
-    socket.emit('vehicle:joined', { vehicleId })
-    console.log(`User ${socket.userId} joined vehicle room: ${vehicleId}`)
-  })
-
-  // Vehicle tracking: Leave vehicle room
-  socket.on('vehicle:leave', (data) => {
-    const { vehicleId } = data
-    if (vehicleId) {
-      socket.leave(`vehicle:${vehicleId}`)
-      socket.emit('vehicle:left', { vehicleId })
-    }
-  })
-
-  // Vehicle location update (from mobile/device)
-  socket.on('vehicle:location', async (data) => {
-    const { vehicleId, latitude, longitude, accuracy, speed, heading } = data
-
-    if (!vehicleId || !latitude || !longitude) {
-      return socket.emit('error', { message: 'Missing required location data' })
-    }
-
-    try {
-      // Verify vehicle ownership
-      const vehicle = await prisma.vehicle.findFirst({
-        where: {
-          id: vehicleId,
-          userId: socket.userId,
-        },
-      })
-
-      if (!vehicle) {
-        return socket.emit('error', { message: 'Vehicle not found or access denied' })
-      }
-
-      // Save location to database
-      const location = await prisma.location.create({
-        data: {
-          vehicleId,
-          latitude: parseFloat(latitude),
-          longitude: parseFloat(longitude),
-          accuracy: accuracy ? parseFloat(accuracy) : null,
-          speed: speed ? parseFloat(speed) : null,
-          heading: heading ? parseFloat(heading) : null,
-          timestamp: new Date(),
-        },
-      })
-
-      // Update vehicle status if needed
-      if (vehicle.status === 'idle') {
-        await prisma.vehicle.update({
-          where: { id: vehicleId },
-          data: { status: 'active' },
-        })
-      }
-
-      // Broadcast location to all clients tracking this vehicle
-      const locationData = {
-        vehicleId,
-        location: {
-          id: location.id,
-          latitude: location.latitude,
-          longitude: location.longitude,
-          accuracy: location.accuracy,
-          speed: location.speed,
-          heading: location.heading,
-          timestamp: location.timestamp,
-        },
-      }
-
-      io.to(`vehicle:${vehicleId}`).emit('vehicle:location:update', locationData)
-      console.log(`Location update for vehicle ${vehicleId}:`, locationData.location)
-    } catch (error) {
-      console.error('Vehicle location error:', error)
-      socket.emit('error', { message: 'Failed to update vehicle location', error: error.message })
-    }
-  })
-
-  // Get active vehicles for user
-  socket.on('vehicles:list', async () => {
-    try {
-      const vehicles = await prisma.vehicle.findMany({
-        where: { userId: socket.userId },
-        include: {
-          locations: {
-            orderBy: { timestamp: 'desc' },
-            take: 1,
-          },
-        },
-      })
-
-      socket.emit('vehicles:list', { vehicles })
-    } catch (error) {
-      console.error('Get vehicles error:', error)
-      socket.emit('error', { message: 'Failed to fetch vehicles' })
-    }
   })
 
   registerLiveLocationSockets(io, socket)

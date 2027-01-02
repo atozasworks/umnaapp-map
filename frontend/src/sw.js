@@ -173,7 +173,7 @@ self.addEventListener('backgroundfetchsuccess', (event) => {
 
 // Sensitive / user-specific endpoints must NEVER be cached.
 registerRoute(
-  /\/api\/(auth|admin|users|user|me|email|notifications|feedback|live-location|vehicles)(\/|$)/i,
+  /\/api\/(auth|admin|users|user|me|email|notifications|feedback|live-location)(\/|$)/i,
   new NetworkOnly()
 )
 

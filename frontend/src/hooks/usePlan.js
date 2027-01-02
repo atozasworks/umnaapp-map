@@ -16,6 +16,7 @@ const NO_PLAN = Object.freeze({
   me: null,
   refresh: () => Promise.resolve(null),
   signedIn: false,
+  known: true,
   tier: 'free',
   tierLabel: 'Free',
   planCode: null,
@@ -36,6 +37,7 @@ const NO_PLAN = Object.freeze({
 /**
  * The signed-in person's ATOZAS plan, read once by PlanProvider from GET /api/billing/me:
  * plan.tierLabel, plan.locked('key'), plan.left('key'), plan.limit('key'), plan.refresh().
+ * plan.known is false when ATOZAS could not be asked: the tier is then only a guess.
  * The browser only shows locks; the server decides.
  */
 export function usePlan() {

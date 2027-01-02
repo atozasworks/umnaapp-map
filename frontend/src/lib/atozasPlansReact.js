@@ -125,6 +125,8 @@ export function useAtozasPlan(fetchMe = defaultFetchMe, deps = []) {
     me,
     refresh,
     signedIn: Boolean(me && me.signed_in),
+    /** false when the plan could not be read just now: do not show the tier as a fact. */
+    known: Boolean(me) && me.known !== false,
     tier: (me && me.tier) || 'free',
     tierLabel: (me && me.tier_label) || 'Free',
     planCode: (me && me.plan_code) || null,
@@ -149,12 +151,13 @@ export function useAtozasPlan(fetchMe = defaultFetchMe, deps = []) {
 
 /**
  * The app's price list, exactly as atozasindia.in shows it. Buttons go to the central checkout and
- * come back to this page. Props: app (required), tier, planCode, theme ('auto' | 'light' | 'dark'),
+ * come back to this page. Props: app (required), tier, planCode, planState ('unknown' when the plan
+ * could not be read: the list then says so and marks no plan), theme ('auto' | 'light' | 'dark'),
  * accent ('#rrggbb'), heading, interval, returnUrl, compare ('open'), bundles ('hide'), issuer,
  * className, style.
  */
 export function AtozasPlansList(props) {
-  const { app, tier, planCode, theme, accent, heading, interval, returnUrl, compare, bundles, issuer, localCopy, className, style } = props;
+  const { app, tier, planCode, planState, theme, accent, heading, interval, returnUrl, compare, bundles, issuer, localCopy, className, style } = props;
   const ref = useRef(null);
   const [failed, setFailed] = useState(false);
   const base = String(issuer || DEFAULT_ISSUER).replace(/\/+$/, '').replace(/\/sso$/i, '');
@@ -164,12 +167,12 @@ export function AtozasPlansList(props) {
     loadAtozasPlans({ issuer: base, localCopy })
       .then((P) => {
         if (!alive || !ref.current) return null;
-        return P.render(ref.current, { app, tier, planCode, theme, accent, heading, interval, returnUrl, compare, bundles, issuer: base });
+        return P.render(ref.current, { app, tier, planCode, planState, theme, accent, heading, interval, returnUrl, compare, bundles, issuer: base });
       })
       .then((r) => { if (alive && r && r.ok === false && r.error === 'app_required') setFailed(true); })
       .catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };
-  }, [app, tier, planCode, theme, accent, heading, interval, returnUrl, compare, bundles, base, localCopy]);
+  }, [app, tier, planCode, planState, theme, accent, heading, interval, returnUrl, compare, bundles, base, localCopy]);
 
   if (failed) {
     return createElement('p', { className, style },
@@ -203,7 +206,7 @@ export function PlanLock({ plan, feature, plansUrl = '/plans', label, children, 
 
 /** A small "Free · 3 of 10 left" / "Pro" pill for a header or a feature. */
 export function PlanBadge({ plan, feature, plansUrl = '/plans', style }) {
-  if (!plan || plan.loading || !plan.me) {
+  if (!plan || plan.loading || !plan.me || plan.known === false) {
     return null;
   }
   let text = plan.tierLabel;

@@ -9,11 +9,11 @@ A modern, open-source map platform for real-time navigation, place search, and s
 
 ## Project Overview
 
-This repository contains a modern, full-stack web platform built with React, Node.js, Socket.IO, PostgreSQL, and Docker. It is designed for real-time mapping, vehicle tracking, place search, and spatial data handling.
+This repository contains a modern, full-stack web platform built with React, Node.js, Socket.IO, PostgreSQL, and Docker. It is designed for real-time mapping, place search, and spatial data handling.
 
 ## Key Features
 
-- ✅ Real-time location and vehicle tracking with `Socket.IO`
+- ✅ Real-time location sharing with `Socket.IO`
 - ✅ Interactive React-based map UI with map tile support
 - ✅ REST API backend with Express and Prisma
 - ✅ PostgreSQL + PostGIS for spatial data and geospatial queries

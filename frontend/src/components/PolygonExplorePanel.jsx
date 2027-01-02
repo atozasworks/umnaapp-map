@@ -13,6 +13,8 @@ import {
   decimateRingMeters,
 } from '../utils/polygonGeo'
 import { applyAreaExploreFeature } from '../utils/areaExploreMapLayers'
+import { planRefusal } from '../utils/planRefusal'
+import PlanLimitNote from './PlanLimitNote'
 import TranslatedLabel from './TranslatedLabel'
 
 const CATEGORY_MARKER = {
@@ -105,6 +107,8 @@ export default function PolygonExplorePanel({
   const [editMode, setEditMode] = useState(false)
   const [areaPlaceCount, setAreaPlaceCount] = useState(null)
   const [areaPlacesList, setAreaPlacesList] = useState([])
+  // The last search failed: { refusal } (the plan's answer, or null for any other failure).
+  const [areaError, setAreaError] = useState(null)
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false
   )
@@ -306,6 +310,7 @@ export default function PolygonExplorePanel({
           setCompletedFeature(feature)
           setAreaPlaceCount(null)
           setAreaPlacesList([])
+          setAreaError(null)
         })
         vertexMarkersRef.current.push(marker)
       })
@@ -625,6 +630,7 @@ export default function PolygonExplorePanel({
       setLoadingPlaces(true)
       setSelectedCategory(category)
       setAreaPlacesList([])
+      setAreaError(null)
       try {
         const { data } = await api.post('/map/places/in-polygon', {
           polygon: completedFeature.geometry,
@@ -701,7 +707,9 @@ export default function PolygonExplorePanel({
         onPlacesFound(merged, merged.length)
       } catch (err) {
         console.error(err)
-        setAreaPlaceCount(0)
+        // Not "0 places found": the search did not run.
+        setAreaError({ refusal: planRefusal(err) })
+        setAreaPlaceCount(null)
         setAreaPlacesList([])
         onPlacesFound([], 0)
       } finally {
@@ -923,6 +931,15 @@ export default function PolygonExplorePanel({
               <p className="text-xs text-slate-500 mb-2">
                 No {selectedCategory} places found in this area. Try another category or draw a larger shape.
               </p>
+            )}
+            {!loadingPlaces && selectedCategory && areaError && (
+              areaError.refusal ? (
+                <PlanLimitNote refusal={areaError.refusal} className="mb-2 px-2.5 py-2 text-xs" />
+              ) : (
+                <p role="status" className="text-xs text-red-600 mb-2">
+                  Could not load places. Please try again in a moment.
+                </p>
+              )
             )}
             {areaPlacesList.length > 0 && (
               <ul className="mb-2 max-h-44 overflow-y-auto rounded-lg border border-slate-200/90 bg-white/90 divide-y divide-slate-100">
