@@ -14,6 +14,8 @@ export default function PricingPage() {
   const { isAuthenticated } = useAuth()
   const plan = usePlan()
   const signedIn = isAuthenticated && plan.signedIn
+  // The plan could not be read: the list says so, and asks a person who has paid not to pay again.
+  const unknown = isAuthenticated && !plan.loading && !plan.known
 
   return (
     <div className="min-h-[100dvh] overflow-x-hidden bg-[#0b1220] text-white">
@@ -52,7 +54,7 @@ export default function PricingPage() {
             </span>
           </div>
           <span className="inline-flex shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-slate-300">
-            {signedIn ? `Your plan: ${plan.tierLabel}` : 'Plans'}
+            {signedIn && !unknown ? `Your plan: ${plan.tierLabel}` : 'Plans'}
           </span>
         </div>
       </header>
@@ -85,6 +87,7 @@ export default function PricingPage() {
             app={ATOZAS_APP_ID}
             tier={signedIn ? plan.tier : undefined}
             planCode={signedIn ? plan.planCode : undefined}
+            planState={unknown ? 'unknown' : undefined}
             theme="dark"
             accent={PLAN_ACCENT}
             heading=""

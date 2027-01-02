@@ -206,32 +206,8 @@ exports.Prisma.SessionScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
-exports.Prisma.VehicleScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  licensePlate: 'licensePlate',
-  type: 'type',
-  status: 'status',
-  userId: 'userId',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.LocationScalarFieldEnum = {
-  id: 'id',
-  vehicleId: 'vehicleId',
-  userId: 'userId',
-  latitude: 'latitude',
-  longitude: 'longitude',
-  accuracy: 'accuracy',
-  speed: 'speed',
-  heading: 'heading',
-  timestamp: 'timestamp'
-};
-
 exports.Prisma.RouteScalarFieldEnum = {
   id: 'id',
-  vehicleId: 'vehicleId',
   userId: 'userId',
   name: 'name',
   startLat: 'startLat',
@@ -500,8 +476,6 @@ exports.Prisma.ModelName = {
   PushSubscription: 'PushSubscription',
   OTPVerification: 'OTPVerification',
   Session: 'Session',
-  Vehicle: 'Vehicle',
-  Location: 'Location',
   Route: 'Route',
   Place: 'Place',
   Favorite: 'Favorite',

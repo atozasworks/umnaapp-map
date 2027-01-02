@@ -263,7 +263,7 @@ The embedded viewer and SDK already subscribe to these events for you.
   Each key is also rate-limited (default 120 requests per minute).
 - All **private** surfaces remain fully protected and unchanged:
   - `/api/auth/*`, `/api/users/*`, `/api/notifications/*`, `/api/itineraries/*`,
-    `/api/vehicles/*`, `/api/feedback/*` (JWT required)
+    `/api/feedback/*` (JWT required)
   - `/api/admin/*` (admin secret required)
   - All write operations on `/api/map/*` (JWT required)
 - Per-IP rate limiting protects the public API (requires Redis; otherwise

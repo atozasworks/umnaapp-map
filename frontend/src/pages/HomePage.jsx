@@ -2856,7 +2856,7 @@ const HomePage = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V6m0 10v2m8-8a8 8 0 11-16 0 8 8 0 0116 0z" />
                   </svg>
                   <span className="text-sm font-medium text-slate-800">{menuPricing}</span>
-                  {plan.me && (
+                  {plan.me && plan.known && (
                     <span className="ml-auto rounded-full bg-primary-50 px-2.5 py-0.5 text-[11px] font-semibold text-primary-700">
                       {plan.tierLabel}
                     </span>

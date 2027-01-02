@@ -48,8 +48,7 @@ This is a full-stack map-based application organized into infrastructure, backen
 |   |   |-- atozasAuthRoutes.js
 |   |   |-- authRoutes.js
 |   |   |-- mapRoutes.js
-|   |   |-- testRoutes.js
-|   |   \-- vehicleRoutes.js
+|   |   \-- testRoutes.js
 |   |-- scripts
 |   |-- services
 |   |   \-- translateService.js
@@ -124,7 +123,7 @@ This is a full-stack map-based application organized into infrastructure, backen
 
 ### 2) Backend Layer (`backend`)
 - `server.js`: API app bootstrap
-- `routes/`: Route definitions by domain (auth/map/vehicle/test)
+- `routes/`: Route definitions by domain (auth/map/test)
 - `controllers/`: Request handling logic
 - `middleware/`: Cross-cutting concerns (auth, cache, rate limit, socket auth)
 - `config/`: DB and auth strategy wiring

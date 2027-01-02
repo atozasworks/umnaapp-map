@@ -36,7 +36,8 @@
  *   APP_PUBLIC_URL           where checkout comes back to by default
  *
  * Safe by default: without the two secrets, or while ATOZAS cannot be reached, NOTHING is refused
- * (the app works as it did before) and /me answers from atozas-features.json with tier "free".
+ * (the app works as it did before) and /me answers from atozas-features.json with tier "free"
+ * and known: false, so that the price list does not offer a plan the person may already have paid for.
  * Server side only: the client secret must never reach the browser.
  */
 'use strict';
@@ -219,6 +220,7 @@ function createAtozasPlans(options = {}) {
   function offline(error) {
     return {
       ok: false,
+      known: false,
       error,
       app_id: appId,
       tier: 'free',
@@ -237,18 +239,22 @@ function createAtozasPlans(options = {}) {
    * The plan of one person in this app: { ok, tier, tier_label, tier_rank, plan_code, plan_name,
    * enforce, features: { key: { enabled, limit, used, remaining, period, ... } }, upgrade_url, ... }.
    * Never throws. { fresh: true } skips the cache (after ?atozas_billing=success).
+   * known is false when ATOZAS could not be asked: the tier is then only a guess.
    */
   async function entitlement(user, { fresh = false } = {}) {
     const s = subject(user);
-    if (!s) return { ...offline('visitor'), ok: true };
+    if (!s) return { ...offline('visitor'), ok: true, known: true };
     const hit = cache.get(s.key);
     if (hit && !fresh && Date.now() - hit.at < cacheTtlMs) return hit.data;
     const r = await call('GET', 'entitlements.php', { query: s.query });
     if (!r.ok) {
-      return hit ? hit.data : offline(r.error);
+      // Asked again after a payment: the cached plan is the one from before it.
+      if (fresh) cache.delete(s.key);
+      return hit && !fresh ? hit.data : offline(r.error);
     }
     const data = {
       ...r,
+      known: true,
       tier: String(r.tier || 'free'),
       tier_label: r.tier_label || LABEL[r.tier] || 'Free',
       tier_rank: Number(r.tier_rank || tierRank(r.tier)),
@@ -364,6 +370,7 @@ function createAtozasPlans(options = {}) {
         app_id: appId,
         signed_in: Boolean(subject(user)),
         configured,
+        known: e.known !== false,
         tier: e.tier,
         tier_label: e.tier_label,
         tier_rank: e.tier_rank,
@@ -376,7 +383,7 @@ function createAtozasPlans(options = {}) {
         upgrade_url: e.upgrade_url || links().upgrade_url,
       });
     } catch (err) {
-      res.json({ ok: true, app_id: appId, signed_in: false, configured, tier: 'free', tier_label: 'Free', tier_rank: 0, enforce: false, features: localFeatures('free'), ...links() });
+      res.json({ ok: true, app_id: appId, signed_in: false, configured, known: false, tier: 'free', tier_label: 'Free', tier_rank: 0, enforce: false, features: localFeatures('free'), ...links() });
     }
   }
 

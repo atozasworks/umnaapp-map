@@ -158,17 +158,6 @@ export async function findUserIdsNearPoint(userIds, lat, lng, radiusKm = getNoti
     for (const l of labels) consider(l.userId, l.latitude, l.longitude)
   })
 
-  await runSource('location', async () => {
-    if (!prisma.location) return
-    const locs = await prisma.location.findMany({
-      where: { userId: inCandidates, ...inBbox },
-      orderBy: { timestamp: 'desc' },
-      take: Math.min(userIds.length * 5, 5000),
-      select: { userId: true, latitude: true, longitude: true },
-    })
-    for (const loc of locs) consider(loc.userId, loc.latitude, loc.longitude)
-  })
-
   await runSource('liveLocationShare', async () => {
     if (!prisma.liveLocationShare) return
     const shares = await prisma.liveLocationShare.findMany({

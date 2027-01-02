@@ -17,6 +17,8 @@
  *      data-tier         the tier the signed-in person has now: free, basic, pro, advanced, business.
  *                        Ask YOUR server (GET /api/billing/me); leave it out for visitors.
  *      data-plan-code    the plan they have (to mark a bundle as theirs)
+ *      data-plan-state   "unknown" when your server could not read the plan (GET /api/billing/me: known false):
+ *                        the list then says so and marks no plan
  *      data-return-url   where checkout comes back to (default: this page)
  *      data-theme        light | dark | auto (default auto: follows the text colour around it)
  *      data-accent       your brand colour for buttons, e.g. #16a34a
@@ -153,6 +155,15 @@
     }
   }
 
+  // The plan or credit pack that was bought: checkout adds it to the address it comes back to.
+  function returnedPlan() {
+    try {
+      return cleanId(new URL(global.location.href).searchParams.get('plan'));
+    } catch (e) {
+      return '';
+    }
+  }
+
   function checkoutUrl(o) {
     o = o || {};
     var url = new URL(trimSlash(o.issuer || DEFAULT_ISSUER) + '/billing/checkout.php');
@@ -212,6 +223,7 @@
     '.note{border-radius:12px;padding:11px 14px;font-size:.9em;margin:0 0 14px}',
     '.note.ok{background:var(--ap-ok-bg);color:var(--ap-ok)}',
     '.note.warn{background:var(--ap-warn-bg);color:var(--ap-warn)}',
+    '.note a{color:inherit;font-weight:600}',
     '.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(188px,100%),1fr));gap:14px}',
     '.card{background:var(--ap-bg);border:1px solid var(--ap-line);border-radius:16px;padding:18px 16px;display:flex;flex-direction:column;position:relative;min-width:0}',
     '.card.hl{border:2px solid var(--ap-accent);padding:17px 15px}',
@@ -352,7 +364,8 @@
     var data = state.data;
     var app = data.apps[0];
     var interval = state.interval;
-    var tier = o.tier ? (o.tier === 'plus' ? 'basic' : o.tier) : '';
+    var unknown = o.planState === 'unknown';
+    var tier = o.tier && !unknown ? (o.tier === 'plus' ? 'basic' : o.tier) : '';
     var myRank = tier && RANK[tier] !== undefined ? RANK[tier] : -1;
     var open = !!app.payments_enabled;
     var root = state.root;
@@ -364,12 +377,34 @@
     }
 
     var hasYear = app.plans.some(function (p) { return p.price_year > 0; });
-    var per = function (p) { return '/' + (interval === 'year' ? 'year' : 'month') + (p.per_seat ? ' per user' : '') + (p.gst_suffix || ''); };
-    var price = function (p) { return interval === 'year' && p.price_year > 0 ? p.price_year : p.price_month; };
+    // Every price shown is the full amount the customer pays: pay_month and pay_year of the catalogue, with GST
+    // added where a plan is sold "+ GST". A server that does not send them yet: the list price and " + GST", as before.
+    var full = function (p, iv) { var v = p['pay_' + iv]; return v === undefined ? p['price_' + iv] : v; };
+    var plusGst = function (p) { return p.pay_month === undefined ? (p.gst_suffix || '') : ''; };
+    // "₹699 + 18% GST, included": what the full price of such a plan is made of.
+    var gstPart = function (p, iv) { return p.gst_added_percent > 0 && p['price_' + iv] > 0 ? money(p['price_' + iv]) + ' + ' + p.gst_added_percent + '% GST, included' : ''; };
+    var per = function (p) { return '/' + (interval === 'year' ? 'year' : 'month') + (p.per_seat ? ' per user' : '') + plusGst(p); };
+    var price = function (p) { return interval === 'year' && p.price_year > 0 ? full(p, 'year') : full(p, 'month'); };
     var link = function (p) {
       return checkoutUrl({ issuer: o.issuer, app: app.app_id, plan: p.plan_code, interval: p.kind === 'topup' ? '' : (interval === 'year' && p.price_year > 0 ? 'year' : 'month'), seats: p.per_seat ? p.min_seats : 0, returnUrl: o.returnUrl });
     };
     var account = o.issuer + '/billing/account.php';
+
+    // What the yearly switch promises, from this app's own prices: "2 months free" only when every plan's year
+    // costs exactly ten months, otherwise the largest saving in percent, and nothing when no year is cheaper.
+    var yearTag = '';
+    var exact = true;
+    var best = 0;
+    app.plans.forEach(function (p) {
+      var m = full(p, 'month'), y = full(p, 'year');
+      if (m > 0 && y > 0) {
+        exact = exact && y === m * 10;
+        best = Math.max(best, Math.floor(100 - y * 100 / (m * 12)));
+      }
+    });
+    if (best > 0) {
+      yearTag = exact ? '2 months free' : 'save up to ' + best + '%';
+    }
 
     var parts = [];
     var heading = o.heading === undefined ? 'Plans for ' + app.name : o.heading;
@@ -377,7 +412,7 @@
       return h('button', {
         type: 'button', 'aria-pressed': interval === iv ? 'true' : 'false',
         on: { click: function () { state.interval = iv; draw(state); } }
-      }, [iv === 'month' ? 'Monthly' : 'Yearly', iv === 'year' ? h('span', { class: 'save', text: '2 months free' }) : null]);
+      }, [iv === 'month' ? 'Monthly' : 'Yearly', iv === 'year' && yearTag ? h('span', { class: 'save', text: yearTag }) : null]);
     })) : null;
     parts.push(h('div', { class: 'head' }, [
       h('div', {}, [heading ? h('h2', { text: heading }) : null, h('p', { text: 'One ATOZAS account. You pay on atozasindia.in and come straight back.' })]),
@@ -385,8 +420,25 @@
     ]));
 
     var back = returnedFromCheckout();
-    if (back) {
-      parts.push(h('p', { class: 'note ok', role: 'status', text: back === 'trial' ? 'Your free trial has started.' : 'Payment received. Your plan is active.' }));
+    var boughtPack = back && (app.packs || []).some(function (p) { return p.plan_code === returnedPlan(); });
+    if (boughtPack) {
+      parts.push(h('p', { class: 'note ok', role: 'status', text: 'Payment received. Your credits are added.' }));
+    } else if (unknown) {
+      parts.push(h('p', { class: 'note warn', role: 'alert' }, [
+        (back ? 'Payment received, but your plan could not be checked just now. ' : 'Your plan could not be checked just now. ')
+          + 'If you have already paid, please do not pay again: reload this page in a minute, or see ',
+        h('a', { href: account, target: '_blank', rel: 'noopener', text: 'My plans and invoices' }),
+        '.'
+      ]));
+    } else if (back === 'success' && tier === 'free') {
+      // Paid on atozasindia.in with one account, looking at another one here.
+      parts.push(h('p', { class: 'note warn', role: 'alert' }, [
+        'Payment received, but the account you use here has no plan. The plan was added to the ATOZAS account you paid with. Please do not pay again: sign in here with that same email, or see ',
+        h('a', { href: account, target: '_blank', rel: 'noopener', text: 'My plans and invoices' }),
+        '.'
+      ]));
+    } else if (back) {
+      parts.push(h('p', { class: 'note ok', role: 'status', text: back === 'trial' ? 'Your free trial has started.' : (myRank > 0 ? 'Payment received. Your plan is active.' : 'Payment received.') }));
     }
     if (!open) {
       parts.push(h('p', { class: 'note warn', text: 'Paid plans for ' + app.name + ' open soon. Until then everything stays free to use.' }));
@@ -423,10 +475,14 @@
       } else {
         button = h('a', { class: 'btn' + (p.highlight || myRank > 0 ? '' : ' ghost'), href: link(p), text: (myRank > 0 ? 'Upgrade to ' : 'Get ') + p.name });
       }
-      var y = p.price_year, m = p.price_month;
+      var y = full(p, 'year'), m = full(p, 'month');
       var sub = '';
       if (m > 0 && y > 0) {
         sub = interval === 'year' ? '= ' + money(Math.round(y / 12)) + '/month' : 'or ' + money(y) + '/year';
+      }
+      var gst = gstPart(p, interval === 'year' && p.price_year > 0 ? 'year' : 'month');
+      if (gst) {
+        sub = (sub ? sub + ' \u00B7 ' : '') + gst;
       }
       if (p.trial_days > 0 && !mine && !covered) {
         sub = (sub ? sub + ' \u00B7 ' : '') + p.trial_days + '-day free trial';
@@ -455,7 +511,7 @@
         h('div', { class: 'rows' }, app.packs.map(function (p) {
           return h('div', { class: 'row' }, [
             h('div', {}, [h('strong', { text: p.name }), h('small', { text: group(p.credits) + ' credits \u00B7 pay once, they never expire' })]),
-            h('a', { class: 'btn sm ghost', href: link(p), text: money(p.price_month) + (p.gst_suffix || '') })
+            h('a', { class: 'btn sm ghost', href: link(p), text: money(full(p, 'month')) + plusGst(p) })
           ]);
         }))
       ]));
@@ -473,14 +529,14 @@
               h('strong', { text: b.name + (mine ? ' \u2013 your plan' : '') }),
               h('small', { text: (gives ? app.name + ' ' + (gives === 'basic' ? 'Plus' : gives.charAt(0).toUpperCase() + gives.slice(1)) + ' and ' : '') + (Object.keys(b.apps || {}).length - 1) + ' more apps' })
             ]),
-            h('a', { class: 'btn sm ghost', href: mine ? account : link(b), text: mine ? 'Manage' : money(price(b)) + '/' + (interval === 'year' && b.price_year > 0 ? 'yr' : 'mo') + (b.gst_suffix || '') })
+            h('a', { class: 'btn sm ghost', href: mine ? account : link(b), text: mine ? 'Manage' : money(price(b)) + '/' + (interval === 'year' && b.price_year > 0 ? 'yr' : 'mo') + plusGst(b) })
           ]);
         }))
       ]));
     }
 
     parts.push(h('p', { class: 'foot' }, [
-      'Prices in \u20B9' + (data.prices_include_gst ? ', GST included unless a price says + GST' : '') + '. Secure payments by Razorpay on atozasindia.in, by AtoZ Automation Solutions Pvt. Ltd. ',
+      'Prices in \u20B9' + (data.prices_include_gst ? ', GST included' : '') + '. Secure payments by Razorpay on atozasindia.in, by AtoZ Automation Solutions Pvt. Ltd. ',
       h('a', { href: o.issuer + '/pricing#app-' + app.app_id, target: '_blank', rel: 'noopener', text: 'All ATOZAS plans' }),
       myRank > 0 ? ' \u00B7 ' : null,
       myRank > 0 ? h('a', { href: account, target: '_blank', rel: 'noopener', text: 'My plans and invoices' }) : null
@@ -510,6 +566,7 @@
     o.issuer = trimSlash(read('issuer', 'issuer') || DEFAULT_ISSUER);
     o.tier = cleanId(read('tier', 'tier'));
     o.planCode = cleanId(read('planCode', 'plan-code'));
+    o.planState = cleanId(read('planState', 'plan-state'));
     o.returnUrl = read('returnUrl', 'return-url') || '';
     o.theme = read('theme', 'theme') || 'auto';
     o.accent = read('accent', 'accent') || '';

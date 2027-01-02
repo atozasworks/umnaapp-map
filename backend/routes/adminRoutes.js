@@ -225,8 +225,6 @@ export const MODEL_META = [
   { key: 'user', label: 'User' },
   { key: 'oTPVerification', label: 'OTPVerification' },
   { key: 'session', label: 'Session' },
-  { key: 'vehicle', label: 'Vehicle' },
-  { key: 'location', label: 'Location' },
   { key: 'route', label: 'Route' },
   { key: 'place', label: 'Place' },
   { key: 'placeReview', label: 'PlaceReview' },
@@ -1303,7 +1301,7 @@ router.get('/records/:model', async (req, res) => {
     res.status(missing ? 404 : 500).json({
       error: e.message,
       hint: missing
-        ? 'Run SQL prisma/add-location-table.sql or from backend: npx prisma db push'
+        ? 'From backend: npx prisma db push'
         : undefined,
     })
   }

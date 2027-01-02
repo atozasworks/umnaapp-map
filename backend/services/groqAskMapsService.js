@@ -1,4 +1,3 @@
-import axios from 'axios'
 import prisma from '../config/database.js'
 import { placePublicVisibilityOr, enrichPlaceApprovalMeta } from './placeApproval.js'
 import { haversineMeters, radiusKmToDelta } from '../utils/geo.js'
@@ -15,9 +14,7 @@ import {
   mapExternalToAskPlace,
 } from './unifiedPlaceQuery.js'
 import { PLACE_SOURCES } from '../utils/placeSource.js'
-
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
-const GROQ_MODEL = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
+import { groqChat } from './groqChat.js'
 
 const SYSTEM_PROMPT = `You parse natural-language map search queries for an Indian places app.
 Return ONLY valid JSON with this exact shape (no markdown):
@@ -335,40 +332,39 @@ function sanitizeGroqIntent(raw) {
   }
 }
 
+/**
+ * @returns {Promise<{intent: object, usedAi: boolean}>} usedAi is false when the
+ * built-in parser answered (no key, or the AI call failed), so it is not counted.
+ */
 export async function parseIntentWithGroq(query) {
   const key = (process.env.GROQ_API_KEY || '').trim()
-  if (!key) return parseIntentFallback(query)
+  const withoutAi = () => ({ intent: parseIntentFallback(query), usedAi: false })
+  if (!key) return withoutAi()
 
   try {
-    const { data } = await axios.post(
-      GROQ_API_URL,
-      {
-        model: GROQ_MODEL,
+    const content = await groqChat({
+      key,
+      models: [process.env.GROQ_MODEL],
+      timeout: parseInt(process.env.GROQ_TIMEOUT_MS, 10) || 8000,
+      body: {
         temperature: 0,
-        max_tokens: 400,
+        // Room for the answer plus the thinking some models do first.
+        max_tokens: 1000,
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: query },
         ],
       },
-      {
-        headers: {
-          Authorization: `Bearer ${key}`,
-          'Content-Type': 'application/json',
-        },
-        timeout: parseInt(process.env.GROQ_TIMEOUT_MS, 10) || 8000,
-      }
-    )
-    const content = data?.choices?.[0]?.message?.content
-    if (!content) return parseIntentFallback(query)
+    })
+    if (!content) return withoutAi()
     const parsed = JSON.parse(content)
     const intent = sanitizeGroqIntent(parsed)
     if (!intent.category) intent.category = normalizeCategory(parsed.category) || parseIntentFallback(query).category
-    return intent
+    return { intent, usedAi: true }
   } catch (err) {
     console.warn('PlaceFinder parse failed, using fallback:', err.message)
-    return parseIntentFallback(query)
+    return withoutAi()
   }
 }
 
@@ -712,7 +708,8 @@ function serializeAskPlace(p, extra = {}) {
  * Run PlaceFinder: parse query, fetch DB places, return ranked results.
  */
 export async function runAskMapsQuery({ query, userLat, userLng, viewerId }) {
-  const intent = enrichIntentFromQuery(await parseIntentWithGroq(query), query)
+  const parsed = await parseIntentWithGroq(query)
+  const intent = enrichIntentFromQuery(parsed.intent, query)
 
   let origin = null
   let center = null
@@ -761,7 +758,7 @@ export async function runAskMapsQuery({ query, userLat, userLng, viewerId }) {
       places: [],
       center,
       count: 0,
-      aiEnabled: Boolean((process.env.GROQ_API_KEY || '').trim()),
+      aiEnabled: parsed.usedAi,
     }
   }
 
@@ -958,6 +955,6 @@ export async function runAskMapsQuery({ query, userLat, userLng, viewerId }) {
     center,
     count: limited.length,
     externalCount,
-    aiEnabled: Boolean((process.env.GROQ_API_KEY || '').trim()),
+    aiEnabled: parsed.usedAi,
   }
 }

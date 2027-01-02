@@ -16,8 +16,6 @@
       "tiers": { "free": false, "basic": true } },
     { "key": "area_explore", "label": "Explore every place inside an area you draw",
       "tiers": { "free": false, "basic": false, "pro": true } },
-    { "key": "vehicles", "label": "Vehicles with live tracking", "unit": "vehicles", "period": "total",
-      "tiers": { "free": 1, "basic": 3, "pro": 10, "advanced": 25, "business": 100 } },
     { "key": "api_keys", "label": "API keys for your own website or app", "unit": "keys", "period": "total",
       "description": "Show the map, search places and get directions from your own code.",
       "tiers": { "free": 1, "basic": 2, "pro": 5, "advanced": 15, "business": 25 } },

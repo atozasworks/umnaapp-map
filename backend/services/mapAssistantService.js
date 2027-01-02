@@ -1,7 +1,6 @@
-import axios from 'axios'
+import { groqChat } from './groqChat.js'
 
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
-const GROQ_MODEL = process.env.GROQ_ASSISTANT_MODEL || process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
+const GROQ_MODELS = [process.env.GROQ_ASSISTANT_MODEL, process.env.GROQ_MODEL]
 
 const REFUSAL_MESSAGE = 'I can only assist with UmnaApp Maps features and usage.'
 
@@ -194,25 +193,18 @@ export async function runMapAssistant(messages, { context = null } = {}) {
   if (contextNote) systemMessages.push({ role: 'system', content: contextNote })
 
   try {
-    const { data } = await axios.post(
-      GROQ_API_URL,
-      {
-        model: GROQ_MODEL,
+    const reply = await groqChat({
+      key,
+      models: GROQ_MODELS,
+      timeout: parseInt(process.env.GROQ_TIMEOUT_MS, 10) || 12000,
+      body: {
         temperature: 0.2,
-        max_tokens: 600,
+        // Room for the answer plus the thinking some models do first.
+        max_tokens: 1200,
         messages: [...systemMessages, ...history],
       },
-      {
-        headers: {
-          Authorization: `Bearer ${key}`,
-          'Content-Type': 'application/json',
-        },
-        timeout: parseInt(process.env.GROQ_TIMEOUT_MS, 10) || 12000,
-      }
-    )
-    const content = data?.choices?.[0]?.message?.content
-    const reply = typeof content === 'string' ? content.trim() : ''
-    if (!reply) return { reply: fallbackAnswer(userText), aiEnabled: true }
+    })
+    if (!reply) return { reply: fallbackAnswer(userText), aiEnabled: false }
     return { reply, aiEnabled: true }
   } catch (err) {
     console.warn('Map Assistant chat failed, using fallback:', err.message)

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import api from '../services/api'
 import { PLACE_CATEGORIES } from '../constants/placeCategories'
 import { extractMapRenderingConfig } from '../utils/mapRenderingConfig'
+import { planRefusal } from '../utils/planRefusal'
 import {
   pointViewport,
   placeTypeSlug,
@@ -9,6 +10,7 @@ import {
   composeVicinity,
   staticMapContext,
 } from '../utils/placeAddParams'
+import PlanLimitNote from './PlanLimitNote'
 
 /**
  * Quick Survey — walk a street and add places fast:
@@ -90,6 +92,7 @@ const QuickSurveySheet = ({ isOpen, onClose, onPlaceSaved, getMapZoom }) => {
   const [targetLang, setTargetLang] = useState(null)
   const [reading, setReading] = useState(false)
   const [aiNote, setAiNote] = useState(null)
+  const [aiRefusal, setAiRefusal] = useState(null) // the plan's answer when it covers no more photos
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
 
@@ -138,6 +141,7 @@ const QuickSurveySheet = ({ isOpen, onClose, onPlaceSaved, getMapZoom }) => {
     setTargetLang(null)
     setReading(false)
     setAiNote(null)
+    setAiRefusal(null)
     setError(null)
   }, [])
 
@@ -165,6 +169,7 @@ const QuickSurveySheet = ({ isOpen, onClose, onPlaceSaved, getMapZoom }) => {
   const readSignboard = useCallback(async (dataUrl, seq) => {
     setReading(true)
     setAiNote(null)
+    setAiRefusal(null)
     try {
       const { data } = await api.post('/map/survey/read-signboard', { imageDataUrl: dataUrl })
       if (seq !== captureSeqRef.current) return
@@ -180,8 +185,11 @@ const QuickSurveySheet = ({ isOpen, onClose, onPlaceSaved, getMapZoom }) => {
       if (data.phone) setPhone(data.phone)
       if (data.kind) setKind(data.kind)
       setAiNote(data.name ? 'Read from the photo — check it, then save.' : 'Could not read a name — type it below.')
-    } catch {
-      if (seq === captureSeqRef.current) setAiNote('Auto-read failed — type the name.')
+    } catch (err) {
+      if (seq !== captureSeqRef.current) return
+      const refusal = planRefusal(err)
+      setAiRefusal(refusal)
+      setAiNote(refusal ? 'You can still type the name and save the place.' : 'Auto-read failed — type the name.')
     } finally {
       if (seq === captureSeqRef.current) {
         setReading(false)
@@ -437,6 +445,7 @@ const QuickSurveySheet = ({ isOpen, onClose, onPlaceSaved, getMapZoom }) => {
                   </div>
                 )}
               </div>
+              {aiRefusal && !reading && <PlanLimitNote refusal={aiRefusal} className="mt-2 px-3 py-2 text-xs" />}
               {aiNote && !reading && <p className="mt-2 text-xs text-slate-500">{aiNote}</p>}
 
               <label htmlFor="survey-name" className="mt-3 block text-xs font-semibold text-slate-700">

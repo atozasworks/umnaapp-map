@@ -24,7 +24,6 @@ const PricingPage = lazy(() => import('./pages/PricingPage'))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 const MyContributionsPage = lazy(() => import('./pages/MyContributionsPage'))
 const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'))
-const VehiclesPage = lazy(() => import('./pages/VehiclesPage'))
 const ApiKeysPage = lazy(() => import('./pages/ApiKeysPage'))
 
 function LanguageDocSync({ children }) {
@@ -139,14 +138,6 @@ export default function MainApp() {
                       element={
                         <ProtectedRoute>
                           <ApiKeysPage />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/vehicles"
-                      element={
-                        <ProtectedRoute>
-                          <VehiclesPage />
                         </ProtectedRoute>
                       }
                     />

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppLogo from '../components/AppLogo'
+import PlanLimitNote from '../components/PlanLimitNote'
 import api from '../services/api'
+import { planRefusal } from '../utils/planRefusal'
 
 const FEATURES = [
   {
@@ -58,6 +60,8 @@ export default function ApiKeysPage() {
   const [keys, setKeys] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  // The plan's answer when it has no room for one more key.
+  const [planLimit, setPlanLimit] = useState(null)
   const [toast, setToast] = useState('')
   const [creating, setCreating] = useState(false)
   const [form, setForm] = useState(EMPTY_FORM)
@@ -162,6 +166,7 @@ const km = (route.distance / 1000).toFixed(1);`,
     }
     setSaving(true)
     setError('')
+    setPlanLimit(null)
     try {
       const { data } = await api.post('/api-keys', { name: form.name.trim(), features })
       setKeys((prev) => [data.key, ...prev])
@@ -170,7 +175,9 @@ const km = (route.distance / 1000).toFixed(1);`,
       setForm(EMPTY_FORM)
       showToast('API key created')
     } catch (err) {
-      setError(err.response?.data?.error || 'Could not create API key')
+      const refusal = planRefusal(err)
+      if (refusal) setPlanLimit(refusal)
+      else setError(err.response?.data?.error || 'Could not create API key')
     } finally {
       setSaving(false)
     }
@@ -258,6 +265,7 @@ const km = (route.distance / 1000).toFixed(1);`,
             onClick={() => {
               setCreating(true)
               setError('')
+              setPlanLimit(null)
             }}
             className="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700"
           >
@@ -459,6 +467,7 @@ const km = (route.distance / 1000).toFixed(1);`,
               </label>
             ))}
           </div>
+          {planLimit && <PlanLimitNote refusal={planLimit} className="mb-4 px-3 py-2.5 text-sm" />}
           <button
             type="button"
             disabled={saving}

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, useCallback, forwardRef, useImperativeHand
 import * as maplibregl from 'maplibre-gl'
 import '../utils/maplibreWorker'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { useSocket } from '../contexts/SocketContext'
 import { useOnlineStatus } from '../hooks/useOnlineStatus'
 import api from '../services/api'
 import { formatAddressSubtitle } from '../utils/formatAddress'
@@ -676,7 +675,6 @@ const MapComponent = forwardRef(({
   const polygonOverlayMarkersRef = useRef({})
   const utilityOverlayMarkersRef = useRef({})
   const routeEndpointMarkersRef = useRef({})
-  const vehicleMarkersRef = useRef({})
   const liveShareMarkersRef = useRef({})
   const routeLayerRef = useRef(null)
   const routeGeoJsonRef = useRef(null)
@@ -726,7 +724,6 @@ const MapComponent = forwardRef(({
   onMapPlacePickRef.current = onMapPlacePick
   onLocationUpdateRef.current = onLocationUpdate
   onPlaceClickRef.current = onPlaceClick
-  const { socket } = useSocket()
   const [measureTotalMeters, setMeasureTotalMeters] = useState(0)
   const [measurePointCount, setMeasurePointCount] = useState(0)
 
@@ -738,7 +735,6 @@ const MapComponent = forwardRef(({
   const [gpsStatus, setGpsStatus] = useState('acquiring') // 'acquiring', 'high', 'weak'
   const [currentLocation, setCurrentLocation] = useState(null)
   const startedFromCacheRef = useRef(false)
-  const [vehicles, setVehicles] = useState([])
   const [route, setRoute] = useState(null)
   const [basemapMode, setBasemapMode] = useState(readStoredBasemapMode)
   const basemapModeRef = useRef(basemapMode)
@@ -2469,77 +2465,6 @@ const MapComponent = forwardRef(({
     setCurrentLocation({ lat, lng, accuracy })
   }, [])
 
-  // Vehicle tracking via WebSocket
-  useEffect(() => {
-    if (!socket) return
-
-    // Request vehicle list
-    socket.emit('vehicles:list')
-
-    // Listen for vehicle list
-    socket.on('vehicles:list', ({ vehicles }) => {
-      setVehicles(vehicles)
-      vehicles.forEach((vehicle) => {
-        if (vehicle.locations && vehicle.locations.length > 0) {
-          const location = vehicle.locations[0]
-          updateVehicleMarker(vehicle.id, {
-            lat: location.latitude,
-            lng: location.longitude,
-            accuracy: location.accuracy,
-            speed: location.speed,
-            heading: location.heading,
-          })
-        }
-      })
-    })
-
-    // Listen for vehicle location updates
-    socket.on('vehicle:location:update', ({ vehicleId, location }) => {
-      updateVehicleMarker(vehicleId, {
-        lat: location.latitude,
-        lng: location.longitude,
-        accuracy: location.accuracy,
-        speed: location.speed,
-        heading: location.heading,
-      })
-    })
-
-    return () => {
-      socket.off('vehicles:list')
-      socket.off('vehicle:location:update')
-    }
-  }, [socket])
-
-  // Update vehicle marker
-  const updateVehicleMarker = useCallback((vehicleId, location) => {
-    if (!mapRef.current) return
-
-    const { lat, lng, heading } = location
-
-    // Remove existing marker
-    if (vehicleMarkersRef.current[vehicleId]) {
-      vehicleMarkersRef.current[vehicleId].remove()
-    }
-
-    // Create vehicle marker
-    const el = document.createElement('div')
-    el.className = 'vehicle-marker'
-    el.style.width = '24px'
-    el.style.height = '24px'
-    el.style.borderRadius = '50%'
-    el.style.backgroundColor = '#FF6B35'
-    el.style.border = '3px solid white'
-    el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)'
-    el.style.cursor = 'pointer'
-    if (heading !== null && heading !== undefined) {
-      el.style.transform = `rotate(${heading}deg)`
-    }
-
-    vehicleMarkersRef.current[vehicleId] = new maplibregl.Marker({ element: el })
-      .setLngLat([lng, lat])
-      .addTo(mapRef.current)
-  }, [])
-
   const updateLiveShareMarker = useCallback((markerId, location) => {
     if (!mapRef.current) return
 
@@ -3673,15 +3598,6 @@ const MapComponent = forwardRef(({
             <line x1="19" y1="12" x2="22" y2="12" />
           </svg>
         </button>
-      )}
-
-      {/* Vehicle Count */}
-      {vehicles.length > 0 && (
-        <div className="absolute top-4 right-4 glass rounded-lg p-3 shadow-lg z-10">
-          <div className="text-sm font-medium text-slate-700">
-            Vehicles: {vehicles.length}
-          </div>
-        </div>
       )}
         </>
       )}

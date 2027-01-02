@@ -32,8 +32,6 @@ model User {
 
   otpVerifications       OTPVerification[]
   sessions               Session[]
-  vehicles               Vehicle[]
-  locations              Location[]
   routes                 Route[]
   places                 Place[]
   placeReviews           PlaceReview[]
@@ -49,6 +47,7 @@ model User {
   liveLocationViewerships LiveLocationViewer[]
   safetyHazardReports     SafetyHazardReport[]
   feedbacks               Feedback[]
+  apiKeys                 ApiKey[]
 
   @@index([email])
   @@index([googleId])
@@ -153,50 +152,8 @@ model Session {
   @@index([expiresAt])
 }
 
-model Vehicle {
-  id           String   @id @default(uuid())
-  name         String
-  licensePlate String?  @unique
-  type         String // 'car', 'truck', 'bike', etc.
-  status       String   @default("idle") // 'idle', 'active', 'maintenance'
-  userId       String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  locations Location[]
-  routes    Route[]
-
-  @@index([userId])
-  @@index([status])
-}
-
-model Location {
-  id        String   @id @default(uuid())
-  vehicleId String?
-  userId    String?
-  latitude  Float
-  longitude Float
-  accuracy  Float? // GPS accuracy in meters
-  speed     Float? // Speed in km/h
-  heading   Float? // Direction in degrees (0-360)
-  timestamp DateTime @default(now())
-
-  // PostGIS geometry column
-  point Unsupported("geometry(Point,4326)")?
-
-  vehicle Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-  user    User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([vehicleId])
-  @@index([userId])
-  @@index([timestamp])
-  @@index([latitude, longitude])
-}
-
 model Route {
   id          String    @id @default(uuid())
-  vehicleId   String?
   userId      String
   name        String?
   startLat    Float
@@ -213,10 +170,8 @@ model Route {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  vehicle Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
-  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([vehicleId])
   @@index([userId])
   @@index([status])
   @@index([createdAt])
@@ -517,6 +472,34 @@ model LegalDocument {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([type])
+}
+
+// External API credentials. The table already existed (plan, scopes,
+// allowed_origins, active). Map / Places / Directions are stored in scopes.
+// key_encrypted is set for keys created here so the owner can view and copy them.
+model ApiKey {
+  id              String    @id @default(uuid())
+  userId          String    @map("user_id")
+  name            String
+  keyPrefix       String    @map("key_prefix")
+  keyHash         String    @unique @map("key_hash")
+  keyEncrypted    String?   @map("key_encrypted") @db.Text
+  plan            String    @default("free")
+  scopes          String[]
+  allowedOrigins  String[]  @default([]) @map("allowed_origins")
+  active          Boolean   @default(true)
+  requestCount    Int       @default(0) @map("request_count")
+  lastUsedAt      DateTime? @map("last_used_at")
+  rateLimitPerMin Int       @default(120) @map("rate_limit_per_min")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  revokedAt       DateTime? @map("revoked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([active])
+  @@map("ApiKey")
 }
 
 // Pre-approved Gmail addresses allowed to request admin OTP login.

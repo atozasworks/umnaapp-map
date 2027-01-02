@@ -105,8 +105,7 @@ export default function Dashboard() {
           <p className="mt-1 text-xs text-amber-200/90">
             Create missing tables with{' '}
             <code className="rounded bg-black/20 px-1 font-mono">npx prisma db push</code> (from{' '}
-            <code className="font-mono">backend/</code>) or run{' '}
-            <code className="font-mono">backend/prisma/add-location-table.sql</code> in PostgreSQL.
+            <code className="font-mono">backend/</code>).
           </p>
         </div>
       )}
